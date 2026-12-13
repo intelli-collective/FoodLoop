@@ -1,5 +1,14 @@
 import { test, expect } from '@playwright/test'
 
+test('direct role hashes leave the seeded batch in kitchen review', async ({ page }) => {
+  for (const role of ['donor', 'volunteer', 'recipient']) {
+    await page.goto('/#/' + role)
+    await expect(page.getByRole('heading', { name: 'Kitchen review' })).toBeVisible()
+    await expect(page.getByText('Batch #214 · Revision 1')).toBeVisible()
+    await expect(page.getByText('54 counted · Approval pending')).toBeVisible()
+  }
+})
+
 test('reduced delivery, two scans, missing roll, role switch and reload', async ({ page }) => {
   await page.goto('/#/recipient')
   const button = (name: RegExp) => page.getByRole('button', { name })
