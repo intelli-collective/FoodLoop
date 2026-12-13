@@ -1,0 +1,22 @@
+:root {
+  --forest: #0b3d2e;
+  --ink: #0f1a15;
+  --ground: #f3f2ee;
+  --signal: #e26b22;
+  --mint: #e0eee5;
+  --amber: #faf0da;
+  --peach: #fae8db;
+  --muted: #59635d;
+  font: 100%/1.5 Geist, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+button, a { font: inherit; font-weight: 650; cursor: pointer; }
+button { border: 0; padding: 12px; min-height: 52px; background: var(--forest); color: white; border-radius: 16px; }
+button.secondary { background: white; border: 1px solid #becdc4; color: var(--forest); }
+button:disabled { color: #45594b; background: #e9eee9; cursor: default; }
+:focus-visible { outline: 3px solid #a8450f; outline-offset: 2px; }
+.panel { display: grid; gap: 12px; padding: 20px; border-radius: 22px; background: white; }
+.panel h2 { font-size: 1.25rem; }
