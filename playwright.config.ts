@@ -1,6 +1,11 @@
 import { defineConfig } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:4173'
+const port = Number(process.env.FOODLOOP_TEST_PORT ?? 4173)
+if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+  throw new Error('FOODLOOP_TEST_PORT must be an integer between 1024 and 65535.')
+}
+const baseURL = `http://127.0.0.1:${port}`
+const server = process.env.FOODLOOP_TEST_PREVIEW === '1' ? 'preview' : 'dev'
 export default defineConfig({
   testDir: './e2e',
   use: {
@@ -12,7 +17,7 @@ export default defineConfig({
       : {},
   },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+    command: `npm run ${server} -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: baseURL,
     reuseExistingServer: false,
   },
