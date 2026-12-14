@@ -6,6 +6,7 @@ import * as Volunteer from '../features/volunteer'
 import { V5Icon } from '../ui/V5Icon'
 import { BatchOverview } from './BatchOverview'
 import { PlanningStep } from './PlanningStep'
+import { TransportRecoveryPanel } from './TransportRecoveryPanel'
 import { ReviseCount } from './ReviseCount'
 import { roleNames, StartScreen, type StartRoute } from './StartScreen'
 import { emptySession, reduceSession, restore, serialize, storageKey } from './session'
@@ -93,10 +94,12 @@ export default function App() {
         </a>)}
       </nav>
       {showSharedOverview && !showForecastFirst && <BatchOverview batch={b} />}
-      {screen === 'planning-fallback' ? <PlanningStep batch={b} role={role} send={send} />
-        : (screen === 'owned' || b.phase !== 'refused') && <View key={role} batch={b} send={send} />}
+      {!(showSharedOverview && role === 'volunteer' && b.volunteerOffline) &&
+        (screen === 'planning-fallback' ? <PlanningStep batch={b} role={role} send={send} />
+          : (screen === 'owned' || b.phase !== 'refused') && <View key={role} batch={b} send={send} />)}
       {showSharedOverview && role === 'recipient' && b.phase === 'carrying' &&
         <button className="secondary" onClick={() => send({ type: 'refuseDelivery' })}>Refuse this delivery</button>}
+      {showSharedOverview && <TransportRecoveryPanel key={`transport-${role}`} batch={b} role={role} send={send} />}
       {showSharedOverview && role === 'donor' && b.planning &&
         (b.phase === 'count' || b.phase === 'review' || b.phase === 'ready') &&
         <ReviseCount key={b.revision} batch={b} send={send} />}

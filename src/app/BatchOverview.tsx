@@ -22,7 +22,10 @@ export function BatchOverview({ batch }: { batch: Batch }) {
   const counted = total(batch.counted)
   const result = summary(batch)
   const followUp = deliveryFollowUp(batch)
-  const held = batch.paused || batch.phase === 'declined' || followUp !== null
+  const transportBlocked = batch.transportRecovery && batch.transportRecovery !== 'backupCollected'
+  const held = batch.paused || batch.phase === 'declined' || followUp !== null || !!transportBlocked
+  const title = transportBlocked ? 'Transport needs attention'
+    : batch.phase === 'received' && followUp ? 'Receipt needs follow-up' : status[batch.phase]
 
   return <section className={styles.batchCard} aria-labelledby="batch-status">
     <div aria-live="polite">
@@ -31,7 +34,7 @@ export function BatchOverview({ batch }: { batch: Batch }) {
         <span className={styles.sampleBadge}>Sample data</span>
       </div>
       <h2 id="batch-status" className={styles.batchStatus} data-held={held}>
-        {batch.paused ? 'Paused' : batch.phase === 'received' && followUp ? 'Receipt needs follow-up' : status[batch.phase]}
+        {batch.paused ? 'Paused' : title}
       </h2>
       {(batch.phase === 'count' || counted > 0) && <p className={styles.batchCounts}>
         {counted} counted · {batch.approved ? result.approved + ' approved' : 'Approval pending'}

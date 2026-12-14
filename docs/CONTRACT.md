@@ -74,6 +74,19 @@ Wrong actor, stale revision, duplicate or out-of-order inputs leave the state un
 
 Use `deliveryFollowUp(batch)` for the responsible role and custody. For a missing roll, the donor follows up and custody of the missing item is unconfirmed. Reports and role views can use `batch.receipt.outcome` to distinguish clean, partial, damaged and refused deliveries. Notice and thanks actions are replayable selections with no delivery service or guest data. Use the recipe declarations and the accepted items when rendering the notice.
 
+## Transport recovery
+
+| Command | Actor and guard | Effect |
+|---|---|---|
+| `withdrawRoute` | Volunteer with a held or assigned route before pickup | Clears assignment and scans, advances the revision and preserves the approved load. A released load returns to ready for dispatch. |
+| `closeDeliveryWindow` | Recipient before pickup while the window is open | Closes the window and cancels volunteer dispatch. An existing backup decision remains in effect. |
+| `holdRoute` | Volunteer with the current offer and an open window after withdrawal | Holds the current revision. An approved load requires explicit donor release again. |
+| `requestBackupCollection` | Recipient with an approved load after withdrawal or window closure | Marks backup collection pending. The load stays at the hotel. |
+| `finishBackupCollection` | Recipient with pending collection | Success records the approved load as received. Failure keeps the load at the hotel. Neither outcome earns volunteer credit. |
+| `volunteerOffline` / `retryConnection` | Assigned volunteer before pickup can go offline. The volunteer can retry while offline. | Blocks dispatch, scanning and pickup while offline. Retry resumes the latest recorded state, including cancellation. |
+
+These are deliberate simulated events. The receiving window and accepted quantities come from the existing batch. Each event is replayable in the existing log format. Revision changes reject stale pickup and release commands.
+
 ## Derived data and storage
 
 - `total` sums items. `summary` returns approved, retained, received, unresolved, meals, kilograms and mission. Check `batch.approved` before showing an approved number. No receipt means unknown impact. Separate retained stock from disputed items.
@@ -83,6 +96,6 @@ Use `deliveryFollowUp(batch)` for the responsible role and custody. For a missin
 
 ## Proposed extensions • M1 owns implementation
 
-Keep the seeded scenario for regression tests. Handle loss of connectivity and backup collection as separate events. Revisit storage versioning when replay semantics change.
+Keep the seeded scenario for regression tests. Revisit storage versioning when replay semantics change.
 
 Request a contract change with current phase, sender, proposed input, guards, expected next phase, invalid example, impacted owners and tests. See [integration](INTEGRATION.md).
