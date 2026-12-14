@@ -114,6 +114,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .metricValue {
@@ -155,6 +156,7 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -179,7 +181,6 @@
   font-size: 0.82rem;
   font-weight: 700;
   color: #0B3D2E;
-  white-space: nowrap;
 }
 
 .secondaryBtn {
