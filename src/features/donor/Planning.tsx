@@ -28,6 +28,10 @@ export function Tonight({ batch: b, send, go }: DonorProps) {
   const eligible = matches[0]!.eligible
   const counts = (b.planning?.sampleCounts ?? [36, 44, 38, 47, 35, 46])
   const step = b.phase === 'estimate' ? 0 : 1
+  const countOpen = b.phase === 'reserved' && !!b.assignmentId
+  const countWaits = countOpen ? 'Open now · enter what is left'
+    : b.phase === 'reserved' ? 'Opens when Sanduni holds the run'
+      : 'Opens when Mrs Kamala reserves and Sanduni holds the run'
   const status = b.phase === 'estimate' ? 'Awaiting'
     : b.phase === 'offered' ? 'Offer sent' : 'Reserved'
 
@@ -35,7 +39,7 @@ export function Tonight({ batch: b, send, go }: DonorProps) {
     <Screen role="donor" tab="" footer={
       b.phase === 'estimate' ? (
         <ButtonPair>
-          <Button kind="secondary" compact href={viewPath('donor', 'forecast')}>Edit</Button>
+          <Button kind="secondary" compact href={viewPath('donor', 'forecast')}>Details</Button>
           <Button icon="check" disabled={!eligible} onClick={() => send({ type: 'listOffer', candidateId: best.id })}>Send estimate</Button>
         </ButtonPair>
       ) : b.phase === 'offered' ? <Handoff to="recipient">Switch to Mrs Kamala</Handoff>
@@ -68,6 +72,11 @@ export function Tonight({ batch: b, send, go }: DonorProps) {
           <span>Simulated estimate · past Tuesdays + banquet · <u>Why?</u></span>
         </a>
       </section>
+
+      <Card tight>
+        <Row lead={<IconTile icon="bag" tint={countOpen ? 'mint' : 'plain'} size={38} />} title="Enter the final count" sub={countWaits}
+          href={countOpen ? viewPath('donor', 'count') : undefined} chevron={countOpen} />
+      </Card>
 
       <Card>
         <div className={s.cardHead}>
@@ -110,7 +119,7 @@ export function Forecast({ batch: b, go }: DonorProps) {
   const open = b.phase === 'estimate'
   return (
     <Screen footer={<>
-      <Button icon="check" onClick={() => go()}>{open ? `Use ${range(b)}` : 'Back to tonight'}</Button>
+      <Button icon="check" onClick={() => go()}>{open ? `Use ${range(b)}` : 'Back to home'}</Button>
       {open && <TextLink href={viewPath('donor', 'no-surplus')}>No surplus tonight</TextLink>}
     </>} role="donor">
       <TopBar role="donor" title="Tonight’s estimate" back={home} plain />
@@ -195,7 +204,7 @@ export function Match({ batch: b }: DonorProps) {
 
 export function NoSurplus() {
   return (
-    <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to tonight</Button>}>
+    <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to home</Button>}>
       <TopBar role="donor" title="No surplus" back={viewPath('donor', 'forecast')} />
       <Hero tone="ink" icon="home" chip="Closed" title="No surplus tonight. Nothing is sent." />
       <Facts tint="peach" rows={[
@@ -228,7 +237,7 @@ export function Review() {
 
 export function ReviewRequested() {
   return (
-    <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to tonight</Button>}>
+    <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to home</Button>}>
       <TopBar role="donor" title="Review requested" back={viewPath('donor', 'review')} />
       <Hero tone="ink" icon="clock" chip="Closed" title="Review requested. The offer is not sent yet." />
       <Facts tint="peach" rows={[

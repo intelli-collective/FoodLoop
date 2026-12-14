@@ -24,7 +24,7 @@ export function FoodArt({ food, size }: { food: Food; size: number }) {
 }
 
 const tabs: Record<Role, readonly [view: string, label: string, icon: IconName][]> = {
-  donor: [['', 'Tonight', 'home'], ['history', 'History', 'clock'], ['impact', 'Impact', 'heart'], ['profile', 'Profile', 'user']],
+  donor: [['', 'Home', 'home'], ['history', 'History', 'clock'], ['impact', 'Impact', 'heart'], ['profile', 'Profile', 'user']],
   recipient: [['', 'Offers', 'pot'], ['deliveries', 'Deliveries', 'clock'], ['profile', 'Profile', 'user']],
   volunteer: [['', 'Runs', 'bike'], ['crew', 'Crew', 'crew'], ['rewards', 'Rewards', 'trophy'], ['profile', 'Profile', 'user']],
 }

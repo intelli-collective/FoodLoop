@@ -10,6 +10,7 @@ test('the donor enters a count, corrects it, and every role follows the new numb
   await page.goto('/')
   await follow(page, 'Get started')
   await follow(page, /^Donor/)
+  await expect(page.getByText('Opens when Mrs Kamala reserves and Sanduni holds the run')).toBeVisible()
   await tap(page, 'Send estimate')
   await follow(page, /Switch to Mrs Kamala/)
   await tap(page, 'Reserve up to 55')
@@ -17,7 +18,7 @@ test('the donor enters a count, corrects it, and every role follows the new numb
   await follow(page, /Volunteer holds the run/)
   await tap(page, 'Hold this run')
   await follow(page, /Donor counts the food/)
-  await tap(page, 'Start the final count')
+  await follow(page, /Enter the final count/)
 
   const pastries = page.getByLabel('Number of pastries')
   await expect(page.getByRole('button', { name: 'More pastries' })).toBeDisabled()

@@ -155,7 +155,7 @@ test('a volunteer who passes leads the donor to the volunteer search', async ({ 
   await heading(page, 'No one has said yes yet')
   await tap(page, /Let both offers expire/)
   await heading(page, 'No volunteer. The recipient’s backup applies.')
-  await follow(page, 'Back to tonight')
+  await follow(page, 'Back to home')
   await follow(page, /Switch to Sanduni/)
   await expect(page.getByRole('button', { name: 'Show the run again' })).toHaveCount(0)
 })

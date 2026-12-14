@@ -9,19 +9,20 @@ export default function Recipient(props: RoleProps) {
   const [view, go] = useView('recipient')
   const p = { ...props, go }
   const inTransit = b.phase === 'released' || b.phase === 'carrying'
+  const tab = view === '' ? '' : 'deliveries'
 
   if (view === 'sms') return <Sms {...p} />
   if (view === 'profile') return <Profile />
   if (view === 'guests') return <Guests {...p} />
   if (view === 'shared') return <Shared {...p} />
-  if (b.phase === 'refused') return <Refused />
-  if (b.phase === 'received') return view === 'thanks' && !b.thanks ? <Thanks {...p} /> : <Receipt {...p} />
+  if (b.phase === 'refused') return <Refused tab={tab} />
+  if (b.phase === 'received') return view === 'thanks' && !b.thanks ? <Thanks {...p} /> : <Receipt {...p} tab={tab} />
   if (b.phase === 'carrying') {
     if (view === 'receive') return <Receive {...p} />
     if (view === 'problem') return <Problem {...p} />
     if (view === 'mismatch') return <Mismatch {...p} />
   }
-  if (inTransit) return <Incoming {...p} />
+  if (inTransit) return <Incoming {...p} tab={tab} />
   if (view === 'deliveries') return <Deliveries {...p} />
   if (b.phase === 'declined') return <Declined />
   if (b.transportRecovery === 'windowClosed' && b.phase !== 'ready') return <Declined closedEarly />

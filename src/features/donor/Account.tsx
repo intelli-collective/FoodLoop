@@ -89,7 +89,7 @@ export function Impact({ batch: b }: DonorProps) {
   )
 }
 
-export function Record({ batch: b }: DonorProps) {
+export function Record({ batch: b, tab = 'history' }: DonorProps & { tab?: '' | 'history' }) {
   const sum = summary(b)
   const done = b.phase === 'received'
   const steps: Step[] = [
@@ -108,7 +108,7 @@ export function Record({ batch: b }: DonorProps) {
       ]),
   ]
   return (
-    <Screen role="donor" tab="history" footer={done && <Button icon="heart" href={viewPath('donor', 'impact')}>View this handover’s impact</Button>}>
+    <Screen role="donor" tab={tab} footer={done && <Button icon="heart" href={viewPath('donor', 'impact')}>View this handover’s impact</Button>}>
       <TopBar role="donor" title="Handover record" back={viewPath('donor', 'history')} />
       {done ? (
         <>
