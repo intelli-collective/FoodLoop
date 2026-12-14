@@ -1,16 +1,17 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { roles, type Role, type Phase, type RoleProps } from '../domain/batch'
-import Donor from '../features/donor'
-import Recipient from '../features/recipient'
-import Volunteer from '../features/volunteer'
+import * as Donor from '../features/donor'
+import * as Recipient from '../features/recipient'
+import * as Volunteer from '../features/volunteer'
 import { V5Icon } from '../ui/V5Icon'
 import { BatchOverview } from './BatchOverview'
 import { PlanningStep } from './PlanningStep'
 import { roleNames, StartScreen, type StartRoute } from './StartScreen'
 import { emptySession, reduceSession, restore, serialize, storageKey } from './session'
+import { roleScreen, type RoleFeature } from './roleScreen'
 import styles from './App.module.css'
 
-const views = { donor: Donor, recipient: Recipient, volunteer: Volunteer }
+const views: Record<Role, RoleFeature> = { donor: Donor, recipient: Recipient, volunteer: Volunteer }
 const next: Record<Phase, Role> = {
   estimate: 'donor', offered: 'recipient', reserved: 'volunteer', count: 'donor',
   review: 'recipient', ready: 'donor', released: 'volunteer',
@@ -38,7 +39,8 @@ export default function App() {
   useEffect(() => {
     if (previousRoute.current === route) return
     previousRoute.current = route
-    document.getElementById('screen-title')?.focus()
+    const target = document.getElementById('screen-title') ?? document.getElementById('workspace')
+    target?.focus()
   }, [route])
   useEffect(() => {
     try { sessionStorage.setItem(storageKey, serialize(session)) }
@@ -59,9 +61,11 @@ export default function App() {
     onChooseRole={role => start('unassisted', role)} storageWarning={storageWarning} />
 
   const role = route
-  const View = views[role]
-  const planning = b.phase === 'estimate' || b.phase === 'offered' || b.phase === 'reserved' || b.phase === 'count'
-  const showForecastFirst = role === 'donor' && b.phase === 'estimate'
+  const feature = views[role]
+  const View = feature.default
+  const screen = roleScreen(b.phase, feature)
+  const showSharedOverview = screen !== 'owned'
+  const showForecastFirst = screen === 'planning-fallback' && role === 'donor' && b.phase === 'estimate'
   const send: RoleProps['send'] = command => dispatch({ actor: role, revision: b.revision, command })
 
   return <div className={styles.frame}>
@@ -76,18 +80,18 @@ export default function App() {
         }}>{started ? 'Reset workspace' : 'Reset demo'}</button>
       </div>
     </header>
-    <main className={styles.shell}>
-      <div className={styles.intro}>
+    <main id="workspace" tabIndex={-1} aria-label={roleNames[role] + ' workspace'} className={styles.shell}>
+      {showSharedOverview && <div className={styles.intro}>
         <p className={styles.label}>{roleNames[role]} workspace</p>
-        <h1 id="screen-title" tabIndex={-1}>{planning ? 'Tonight’s donation' : 'Tonight’s handover'}</h1>
-      </div>
+        <h1 id="screen-title" tabIndex={-1}>{screen === 'planning-fallback' ? 'Tonight’s donation' : 'Tonight’s handover'}</h1>
+      </div>}
       <nav aria-label="Switch role" className={styles.roleNav}>
         {roles.map(r => <a key={r} data-role={r} aria-current={role === r ? 'page' : undefined} href={'#/' + r}>
           <V5Icon name={r} size={19} />{roleNames[r]}
         </a>)}
       </nav>
-      {!showForecastFirst && <BatchOverview batch={b} />}
-      {planning ? <PlanningStep batch={b} role={role} send={send} /> : <View batch={b} send={send} />}
+      {showSharedOverview && !showForecastFirst && <BatchOverview batch={b} />}
+      {screen === 'planning-fallback' ? <PlanningStep batch={b} role={role} send={send} /> : <View key={role} batch={b} send={send} />}
       {showForecastFirst && <BatchOverview batch={b} />}
       {session.scenario !== 'unassisted' && suggested !== role &&
         <a className={styles.switch} href={'#/' + suggested}>View as {roleNames[suggested]} →</a>}
