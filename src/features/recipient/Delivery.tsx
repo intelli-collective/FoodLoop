@@ -94,7 +94,7 @@ export function Receive({ batch: b, send, go }: RecipientProps) {
             sub="Sealed · scanned at pickup 10:12 pm" end={<FoodArt food={food} size={24} />} />
         ))}
       </Card>
-      <Declaration />
+      <Declaration batch={b} />
     </Screen>
   )
 }
@@ -214,7 +214,7 @@ export function Receipt({ batch: b, tab = 'deliveries' }: RecipientProps & Tab) 
         <Row lead={<IconTile icon="crew" />} title="Guest notice" href={home + '/guests'} chevron
           sub={b.noticeChannel ? 'Ready · open to edit or withdraw' : 'Not sent · open it when you know the service time'} />
       </Card>
-      <Declaration />
+      <Declaration batch={b} />
       <Note icon="heart">{b.thanks ? 'Your thank-you was sent.' : 'Thanks are optional. Done and Send reach the same receipt.'}</Note>
     </Screen>
   )

@@ -37,6 +37,7 @@ The guided and unassisted scenarios start at `estimate`. `batch.planning` carrie
 | Volunteer | `holdRoute` with `offerId` | Current offer in reserved or count without a hold. Sets `assignmentId` for the current revision and preserves the phase. |
 | Donor | `confirmCount` with `counted` | Reserved with a hold. Accepts safe integer quantities with at least one roll and a nonnegative pastry count. The combined quantity must also be a safe integer. Moves to count with both declarations pending. |
 | Donor | `reviseCount` with `counted` | Planned batch in count, review or ready. A changed valid count starts a new revision, returns to count and clears approval, declarations and assignment. |
+| Donor | `markAllergens` with `item`, `contains` and `may` | Estimate, offered, reserved or count, while not paused. Replaces the sample allergen record for that food and sets its declaration back to pending. Rejects unknown or repeated allergens. Read the result with `allergensOf` and `loadAllergens`. |
 | Donor | `declare` with `item` and `status` | Count phase. Sets one declaration to verified or unknown. |
 | Donor | `submitCount` | Count phase with both declarations verified and a current volunteer hold. Moves to review. |
 | Recipient | `decline` | Offered, reserved or review. Moves to declined and clears an existing planning hold. |

@@ -1,3 +1,5 @@
+import { allergensOf, listed } from '../../domain/allergens'
+import type { Allergens } from '../../domain/batch'
 import { canPrepareGuestNotice, total } from '../../domain/selectors'
 import { Icon } from '../../ui/icons'
 import {
@@ -32,6 +34,9 @@ export function Profile() {
   )
 }
 
+const guestLine = ({ contains, may }: Allergens) =>
+  `contain ${listed(contains)}${may.length ? ` and may contain ${listed(may)}` : ''}.`
+
 export function Guests({ batch: b, send, go }: RecipientProps) {
   const ready = canPrepareGuestNotice(b)
   const got = b.receipt?.accepted
@@ -52,8 +57,8 @@ export function Guests({ batch: b, send, go }: RecipientProps) {
         <p className={s.lang}>English</p>
         <p className={s.notice}>
           Free bakery food at breakfast, 7:30 am, side door.
-          {!!got?.pastries && ' Pastries contain wheat, milk, egg and may contain tree nuts, peanuts, soy, sesame.'}
-          {!!got?.rolls && ' Rolls contain wheat, sesame.'} Ask staff about allergens.
+          {!!got?.pastries && ` Pastries ${guestLine(allergensOf(b, 'pastries'))}`}
+          {!!got?.rolls && ` Rolls ${guestLine(allergensOf(b, 'rolls'))}`} Ask staff about allergens.
         </p>
       </Card>
       <SectionLabel>How to share</SectionLabel>

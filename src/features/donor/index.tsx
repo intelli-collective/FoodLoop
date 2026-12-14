@@ -1,8 +1,10 @@
+import { canMarkAllergens } from '../../domain/allergens'
 import type { RoleProps } from '../../domain/batch'
 import { useView } from '../../ui/nav'
 import { History, Impact, Profile, Record } from './Account'
 import { Closed, Count, Declarations, FindingVolunteer, BackupPending, OnHold, Paused, Release, Released, Verified } from './Handover'
-import { Forecast, Match, NoSurplus, Review, ReviewRequested, Tonight } from './Planning'
+import { Match, NoSurplus, Review, ReviewRequested, Tonight } from './Planning'
+import { Safety } from './Safety'
 
 export default function Donor(props: RoleProps) {
   const { batch: b } = props
@@ -17,7 +19,9 @@ export default function Donor(props: RoleProps) {
   if (view === 'volunteer' && (b.transportRecovery || unheld)) return <FindingVolunteer {...p} />
   if (view === 'expired' && (b.transportRecovery || unheld)) return <BackupPending {...p} />
   if (b.paused) return <Paused {...p} />
-  if (view === 'forecast') return <Forecast {...p} />
+  if ((view === 'safety-pastries' || view === 'safety-rolls') && canMarkAllergens(b)) {
+    return <Safety key={view} {...p} item={view === 'safety-rolls' ? 'rolls' : 'pastries'} />
+  }
   if (view === 'match') return <Match {...p} />
   if (b.phase === 'estimate') {
     if (view === 'no-surplus') return <NoSurplus />

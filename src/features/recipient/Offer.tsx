@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { allergensOf, isVegetarian, listed, loadAllergens } from '../../domain/allergens'
 import { canApprove, summary, total } from '../../domain/selectors'
 import mapMini from '../../assets/v5/mapMini.svg'
 import { Icon, type IconName } from '../../ui/icons'
@@ -13,6 +14,7 @@ import s from './recipient.module.css'
 const home = viewPath('recipient')
 
 export function Offer({ batch: b, go }: RecipientProps) {
+  const marks = loadAllergens(b)
   return (
     <Screen role="recipient" tab="" footer={
       <ButtonPair>
@@ -31,7 +33,7 @@ export function Offer({ batch: b, go }: RecipientProps) {
             <h1 id="screen-title" tabIndex={-1}>Fresh bakery food for tonight</h1>
             <p className={s.from}>From Harbourline Hotel · arrives ~10:45 pm</p>
           </div>
-          {([['croissant', 'Pastries', 'Contains wheat, milk, egg', '≤ 30'], ['roll', 'Rolls', 'Contains wheat, sesame', '≤ 25']] as const).map(([food, name, contains, limit]) => (
+          {([['croissant', 'Pastries', `Contains ${listed(allergensOf(b, 'pastries').contains)}`, '≤ 30'], ['roll', 'Rolls', `Contains ${listed(allergensOf(b, 'rolls').contains)}`, '≤ 25']] as const).map(([food, name, contains, limit]) => (
             <div key={name} className={s.offerItem}>
               <span className={s.foodTile}><FoodArt food={food} size={36} /></span>
               <span><b>{name}</b><small>{contains}</small></span>
@@ -41,12 +43,12 @@ export function Offer({ batch: b, go }: RecipientProps) {
           <div className={s.tags}>
             <Pill tone="forest" icon="heart">Free · donated</Pill>
             <Pill icon="clock">Good until 8 am</Pill>
-            <Pill icon="leaf">Vegetarian</Pill>
+            {isVegetarian(b) ? <Pill icon="leaf">Vegetarian</Pill> : <Pill tone="amber" icon="shield">Not vegetarian</Pill>}
           </div>
           <div className={s.allergens}>
             <Icon name="shield" size={16} />
             <div>
-              <p><b>Contains</b> wheat, milk, egg, sesame · <b>May contain</b> tree nuts, peanuts, soy</p>
+              <p><b>Contains</b> {listed(marks.contains)}{!!marks.may.length && <> · <b>May contain</b> {listed(marks.may)}</>}</p>
               <small>Provisional until the 9:40 pm declaration. Not tested by FoodLoop.</small>
             </div>
           </div>
@@ -125,7 +127,7 @@ export function Review({ batch: b, send, go }: RecipientProps) {
         <FoodRow food="croissant" title="Pastries" sub="You reserved up to 30" count={b.counted.pastries} />
         <FoodRow food="roll" title="Rolls" sub="You reserved up to 25" count={b.counted.rolls} />
       </Card>
-      <Declaration />
+      <Declaration batch={b} />
       {b.paused && <Note>The hotel paused the batch. Choices reopen when it resumes.</Note>}
       {!b.verified && <Note>Waiting for hotel count verification.</Note>}
       <h2 className={s.question}>How much can you take now?</h2>
