@@ -68,21 +68,6 @@
 .screen svg { flex: none; }
 
 .welcome { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.artwork { position: relative; width: 100%; aspect-ratio: 390 / 380; container-type: inline-size; }
-.artwork img { display: block; width: 100%; height: 100%; }
-.artworkOverlay { position: absolute; inset: 0; }
-.artworkRole {
-  position: absolute;
-  display: grid;
-  justify-items: center;
-  gap: 2.05cqi;
-  width: 24.6%;
-  color: #bfe0ce;
-  font-size: 3.08cqi;
-}
-.artworkRole[data-role="donor"] { left: 8.72%; top: 16.32%; }
-.artworkRole[data-role="volunteer"] { left: 37.69%; top: 39.47%; }
-.artworkRole[data-role="recipient"] { left: 67.18%; top: 52.63%; }
 .roleIcon {
   display: grid;
   flex: none;
@@ -94,31 +79,6 @@
 .roleIcon[data-role="donor"] { background: var(--peach); color: #a84e12; }
 .roleIcon[data-role="volunteer"] { background: var(--amber); color: #7a5200; }
 .roleIcon[data-role="recipient"] { background: var(--mint); color: var(--forest); }
-.artworkRole .roleIcon {
-  width: 17.44cqi;
-  height: 17.44cqi;
-  border-radius: 5.64cqi;
-  box-shadow: 0 0 0 6px #ffffff0f, 0 18px 30px -14px #0008;
-}
-.artworkRole .roleIcon svg { width: 7.7cqi; height: 7.7cqi; }
-.exampleItems, .exampleReceipt {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 2.56cqi;
-  padding: 2.56cqi 3.08cqi;
-  border-radius: 4.1cqi;
-  background: white;
-  color: var(--ink);
-  box-shadow: 0 20px 40px -16px #0008;
-}
-.exampleItems { top: 13.68%; left: 52.82%; transform: rotate(4deg); }
-.exampleReceipt { top: 71.05%; left: 6.67%; transform: rotate(-3deg); }
-.exampleItems > svg, .checkIcon { width: 7.7cqi; height: 7.7cqi; }
-.exampleItems b, .exampleReceipt b { display: block; font-size: 3.5cqi; font-weight: 600; }
-.exampleItems div > span, .exampleReceipt div > span { display: block; color: var(--muted); font-size: 3.08cqi; }
-.checkIcon { display: grid; place-items: center; border-radius: 50%; color: var(--forest); background: var(--mint); }
-.checkIcon svg { width: 4.1cqi; height: 4.1cqi; }
 .welcomeCopy { display: grid; gap: 14px; padding: 0 22px; margin-top: auto; }
 .welcomeCopy h1 {
   font-size: 2.5rem;
@@ -229,10 +189,10 @@
 :is(.screen[data-screen="login"], .screen[data-screen="signup"]) .headerLink { color: #cfe6da; }
 .accountLinks { display: flex; flex-wrap: wrap; gap: 10px; }
 .accountLinks a { flex: 1 1 7rem; min-height: 48px; display: grid; place-items: center; padding: 6px 12px; border: 1px solid #ffffff59; border-radius: 16px; color: white; font-weight: 580; }
-.account { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 24px 22px; overflow-wrap: anywhere; }
+.account { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 8px 22px 20px; overflow-wrap: anywhere; }
 .account h1 { font-size: 2.25rem; font-weight: 580; letter-spacing: -.045em; line-height: 1.05; }
 .account h1 + p { margin-top: 8px; color: #cfe6da; }
-.account form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.account form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
 .account form > label { display: grid; gap: 6px; font-size: .875rem; font-weight: 560; }
 .account form > label > input { width: 100%; min-width: 0; min-height: 52px; padding: 0 14px; border: 1px solid #ffffff59; border-radius: 14px; background: #ffffff14; color: white; font: inherit; font-size: 1rem; font-weight: 450; }
 .account ::placeholder { color: #a9cbb9; opacity: 1; }
@@ -242,7 +202,19 @@
 .accountRoles label { flex: 1 1 6rem; position: relative; }
 .accountRoles input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .accountRoles span { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; border: 1px solid #ffffff59; border-radius: 14px; font-size: .8125rem; font-weight: 560; }
-.accountRoles input:checked + span { background: white; color: var(--forest); }
+.accountRoles input:checked + span { background: #f8ecd8; border-color: #f8ecd8; color: var(--forest); }
 .accountRoles input:focus-visible + span { outline: 3px solid #ffb17f; outline-offset: 2px; }
 .accountNote { display: flex; gap: 8px; font-size: .8125rem; color: #cfe6da; }
 .account .primary { min-height: 56px; }
+:is(.screen[data-screen="welcome"], .screen[data-screen="login"], .screen[data-screen="signup"]) { position: relative; --photo: clamp(220px, 48svh, 430px); }
+.screen[data-screen="login"] { --photo: clamp(190px, 37svh, 330px); }
+.screen[data-screen="signup"] { --photo: clamp(150px, 23svh, 230px); }
+.photo { position: absolute; inset: 0 0 auto; height: var(--photo); overflow: hidden; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.screen[data-screen="welcome"] .photo img { height: 132%; object-position: 14% 0; }
+.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#071f18f2, #071f1800 38%, #0b3d2e00 68%, #0b3d2ecc); }
+.photo svg { position: absolute; z-index: 1; inset: auto 0 -1px; width: 100%; height: 56px; }
+:is(.screen[data-screen="welcome"], .screen[data-screen="login"], .screen[data-screen="signup"]) :is(.header, main) { position: relative; z-index: 1; }
+:is(.screen[data-screen="welcome"], .screen[data-screen="login"], .screen[data-screen="signup"]) main { margin-top: calc(var(--photo) - 58px); }
+.welcomeActions .primary { position: relative; padding-inline: 44px; }
+.welcomeActions .primary svg { position: absolute; right: 18px; }
