@@ -1,6 +1,6 @@
 import type { Action, Batch } from './batch'
 import { summarizePlanning } from './planning'
-import { canApprove, canPickup, canRelease, canSubmitCount, isValidCount } from './selectors'
+import { canApprove, canPickup, canPrepareGuestNotice, canRelease, canSubmitCount, isValidCount } from './selectors'
 
 // Invalid, duplicate, out-of-order or stale commands return the original object.
 export function transition(b: Batch, { actor, revision, command: c }: Action): Batch {
@@ -73,6 +73,23 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
         b.approved.rolls - (c.outcome === 'missingRoll' ? 1 : 0)
       return { ...b, phase: 'received', receipt: { outcome: c.outcome,
         accepted: { pastries: b.approved.pastries, rolls } } }
+    }
+    case 'refuseDelivery':
+      return actor === 'recipient' && b.phase === 'carrying' && b.approved
+        ? { ...b, phase: 'refused', receipt: { outcome: 'refused', accepted: { pastries: 0, rolls: 0 } } }
+        : b
+    case 'sendThanks':
+      if (actor !== 'recipient' || b.phase !== 'received' || !b.receipt || b.thanks ||
+          (c.choice !== 'lateRun' && (c.choice !== 'receivedSafely' || b.receipt.outcome !== 'all'))) return b
+      return { ...b, thanks: c.choice }
+    case 'prepareGuestNotice':
+      if (actor !== 'recipient' || !canPrepareGuestNotice(b) || b.noticeChannel === c.channel ||
+          (c.channel !== 'print' && c.channel !== 'sms')) return b
+      return { ...b, noticeChannel: c.channel }
+    case 'withdrawGuestNotice': {
+      if (actor !== 'recipient' || !b.noticeChannel) return b
+      const { noticeChannel: _, ...rest } = b
+      return rest
     }
     default: return b
   }
