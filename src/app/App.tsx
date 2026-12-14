@@ -19,6 +19,15 @@ const next: Record<Phase, Role> = {
   review: 'recipient', ready: 'donor', released: 'volunteer',
   carrying: 'recipient', received: 'donor', refused: 'recipient', declined: 'donor',
 }
+const pageTitle: Record<Role | StartRoute, string> = {
+  welcome: 'FoodLoop',
+  roles: 'Choose a role · FoodLoop',
+  guide: 'Reviewer guide · FoodLoop',
+  donor: 'Donor workspace · FoodLoop',
+  recipient: 'Recipient workspace · FoodLoop',
+  volunteer: 'Volunteer workspace · FoodLoop',
+}
+
 function readRoute(): Role | StartRoute {
   if (location.hash === '#/roles') return 'roles'
   if (location.hash === '#/guide') return 'guide'
@@ -32,6 +41,7 @@ export default function App() {
   const [session, dispatch] = useReducer(reduceSession, undefined, init)
   const [route, setRoute] = useState(readRoute)
   const previousRoute = useRef(route)
+  const workspace = useRef<HTMLElement>(null)
   const [temporary, setTemporary] = useState(false)
   useEffect(() => {
     const sync = () => setRoute(readRoute())
@@ -39,6 +49,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
   useEffect(() => {
+    document.title = pageTitle[route]
     if (previousRoute.current === route) return
     previousRoute.current = route
     const target = document.getElementById('screen-title') ?? document.getElementById('workspace')
@@ -72,18 +83,23 @@ export default function App() {
   const send: RoleProps['send'] = command => dispatch({ actor: role, revision: b.revision, command })
 
   return <div className={styles.frame}>
+    <button className={styles.skipWorkspace} onClick={() => workspace.current?.focus()}>
+      Skip to workspace
+    </button>
     <header className={styles.topbar}>
       <a className={styles.brand} href="#/"><span className={styles.brandMark}><V5Icon name="leaf" /></span>FoodLoop</a>
       <div className={styles.headerActions}>
         <a href="#/guide" aria-label="Reviewer guide">Guide</a>
         <button className="secondary" onClick={() => {
           dispatch('reset')
-          location.hash = started && session.scenario === 'guided' ? '/donor'
-            : started ? '/roles' : '/recipient'
+          const resetRoute = started && session.scenario === 'guided' ? 'donor'
+            : started ? 'roles' : 'recipient'
+          if (route === resetRoute) workspace.current?.focus()
+          else location.hash = '/' + resetRoute
         }}>{started ? 'Reset workspace' : 'Reset demo'}</button>
       </div>
     </header>
-    <main id="workspace" tabIndex={-1} aria-label={roleNames[role] + ' workspace'} className={styles.shell}>
+    <main ref={workspace} id="workspace" tabIndex={-1} aria-label={roleNames[role] + ' workspace'} className={styles.shell}>
       {showSharedOverview && <div className={styles.intro}>
         <p className={styles.label}>{roleNames[role]} workspace</p>
         <h1 id="screen-title" tabIndex={-1}>{screen === 'planning-fallback' ? 'Tonight’s donation' : 'Tonight’s handover'}</h1>
