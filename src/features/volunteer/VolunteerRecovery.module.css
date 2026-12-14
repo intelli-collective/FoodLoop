@@ -150,7 +150,13 @@
 
 .codeRow {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.codeRow .secondaryBtn {
+  width: auto;
+  flex-shrink: 0;
 }
 
 .codeInput {
