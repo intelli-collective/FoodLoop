@@ -25,25 +25,42 @@ export function PlanningStep({ batch, role, send }: RoleProps & { role: Role }) 
     if (role !== 'donor') return <Panel title="Waiting for tonight’s listing">
       <p>The hotel will share an estimate and a proposed match when the listing is ready.</p>
     </Panel>
+    const counts = batch.planning.sampleCounts
+    const chartMaximum = Math.max(1, forecast.high, ...counts)
     return <>
-      <Panel title="Tonight’s surplus">
+      <section className={styles.forecastCard} aria-labelledby="surplus-title">
+        <div className={styles.forecastHeader}>
+          <h2 id="surplus-title">Tonight’s surplus</h2>
+          <span>Simulated estimate</span>
+        </div>
         <p className={styles.forecast}>{forecast.low}–{forecast.high} <span>items</span></p>
-        <p>Simulated estimate from six sample counts. The hotel confirms the actual count later.</p>
+        <div className={styles.forecastChart} aria-hidden="true">
+          <div className={styles.chartBars}>
+            {counts.map((count, index) => <span key={index} style={{ height: `${count / chartMaximum * 100}%` }} />)}
+            <span className={styles.projectedBar} style={{ height: `${forecast.high / chartMaximum * 100}%` }} />
+          </div>
+          <div className={styles.chartLabels}><span>Past sample counts</span><span>Tonight</span></div>
+        </div>
         <details>
           <summary>How we estimated this</summary>
-          <p>Sample counts: {batch.planning.sampleCounts.join(', ')}.</p>
+          <p>Sample counts: {counts.join(', ')}.</p>
           <p>Average {forecast.sampleMean}, plus {forecast.assumedAdjustment} for the simulated banquet,
             with a range of ±{forecast.uncertainty}.</p>
+          <p>The hotel confirms the actual count later.</p>
         </details>
-      </Panel>
+      </section>
       <Panel title="Find a kitchen">
         <p>The simulated match checks diet, room for {forecast.high} items, arrival time and transport.
           Eligible kitchens rank by fair turn, then shorter detour.</p>
         <ul className={styles.matches}>
           {matches.map(({ candidate, eligible, reasons }) => <li key={candidate.id}>
-            <h3>{candidate.name}</h3>
-            <p>{candidate.id === recommended ? 'Recommended' : eligible ? 'Eligible' : 'Unavailable'}
-              {' · '}{candidate.capacity} items · {candidate.detourMinutes} min detour</p>
+            <div className={styles.matchHeading}>
+              <h3>{candidate.name}</h3>
+              <span className={styles.matchBadge} data-eligible={eligible}>
+                {candidate.id === recommended ? 'Recommended' : eligible ? 'Eligible' : 'Unavailable'}
+              </span>
+            </div>
+            <p>Room for {candidate.capacity} items · {candidate.detourMinutes} min detour</p>
             <p>Arrival {time(candidate.arrivalAt)} · Receiving {time(candidate.opensAt)}–{time(candidate.closesAt)}</p>
             {!eligible && <p className={styles.notice}>Excluded: {reasons.join(', ')}.</p>}
             {eligible && <button onClick={() => send({ type: 'listOffer', candidateId: candidate.id })}>
