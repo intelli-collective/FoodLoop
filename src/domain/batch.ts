@@ -5,8 +5,10 @@ export type Role = (typeof roles)[number]
 export type BagId = '214-1' | '214-2'
 export type Quantity = Readonly<{ pastries: number; rolls: number }>
 export type Phase = 'estimate' | 'offered' | 'reserved' | 'count' |
-  'review' | 'ready' | 'released' | 'carrying' | 'received' | 'declined'
+  'review' | 'ready' | 'released' | 'carrying' | 'received' | 'refused' | 'declined'
 export type Outcome = 'all' | 'missingRoll' | 'damagedRolls'
+export type ThanksChoice = 'receivedSafely' | 'lateRun'
+export type NoticeChannel = 'print' | 'sms'
 export type DeclarationStatus = 'pending' | 'verified' | 'unknown'
 
 export type Batch = Readonly<{
@@ -26,7 +28,9 @@ export type Batch = Readonly<{
   counted: Quantity
   approved: Quantity | null
   scans: readonly BagId[]
-  receipt: Readonly<{ outcome: Outcome; accepted: Quantity }> | null
+  receipt: Readonly<{ outcome: Outcome | 'refused'; accepted: Quantity }> | null
+  thanks?: ThanksChoice
+  noticeChannel?: NoticeChannel
 }>
 
 // The roles are demo actors within one browser tab, not authenticated identities.
@@ -42,6 +46,10 @@ export type Command =
   | { type: 'pause' | 'resume' | 'release' | 'pickup' }
   | { type: 'scan'; id: BagId }
   | { type: 'receive'; outcome: Outcome }
+  | { type: 'refuseDelivery' }
+  | { type: 'sendThanks'; choice: ThanksChoice }
+  | { type: 'prepareGuestNotice'; channel: NoticeChannel }
+  | { type: 'withdrawGuestNotice' }
 
 export type Action = Readonly<{ actor: Role; revision: number; command: Command }>
 export interface RoleProps {

@@ -16,7 +16,7 @@ const views: Record<Role, RoleFeature> = { donor: Donor, recipient: Recipient, v
 const next: Record<Phase, Role> = {
   estimate: 'donor', offered: 'recipient', reserved: 'volunteer', count: 'donor',
   review: 'recipient', ready: 'donor', released: 'volunteer',
-  carrying: 'recipient', received: 'donor', declined: 'donor',
+  carrying: 'recipient', received: 'donor', refused: 'recipient', declined: 'donor',
 }
 function readRoute(): Role | StartRoute {
   if (location.hash === '#/roles') return 'roles'
@@ -93,7 +93,10 @@ export default function App() {
         </a>)}
       </nav>
       {showSharedOverview && !showForecastFirst && <BatchOverview batch={b} />}
-      {screen === 'planning-fallback' ? <PlanningStep batch={b} role={role} send={send} /> : <View key={role} batch={b} send={send} />}
+      {screen === 'planning-fallback' ? <PlanningStep batch={b} role={role} send={send} />
+        : (screen === 'owned' || b.phase !== 'refused') && <View key={role} batch={b} send={send} />}
+      {showSharedOverview && role === 'recipient' && b.phase === 'carrying' &&
+        <button className="secondary" onClick={() => send({ type: 'refuseDelivery' })}>Refuse this delivery</button>}
       {showSharedOverview && role === 'donor' && b.planning &&
         (b.phase === 'count' || b.phase === 'review' || b.phase === 'ready') &&
         <ReviseCount key={b.revision} batch={b} send={send} />}

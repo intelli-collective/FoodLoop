@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { reduceSession, restore, serialize, emptySession } from '../src/app/session'
 import type { Action } from '../src/domain/batch'
-import { canRelease, summary } from '../src/domain/selectors'
+import { canRelease, deliveryFollowUp, summary } from '../src/domain/selectors'
 import { simulatedCount } from '../src/scenarios/planning'
 import { ready } from './helpers'
 
@@ -105,4 +105,64 @@ test('planning replays deliberate actions and blocks review with unresolved decl
   expect(canRelease(session.batch)).toBe(true)
   expect(restore(serialize(session))).toEqual(session)
   expect(reduceSession(session, 'reset').batch.phase).toBe('estimate')
+})
+
+const carryingActions: Action[] = [
+  { actor: 'recipient', revision: 1, command: { type: 'approve', rolls: 20 } },
+  { actor: 'donor', revision: 2, command: { type: 'release' } },
+  { actor: 'volunteer', revision: 2, command: { type: 'scan', id: '214-1' } },
+  { actor: 'volunteer', revision: 2, command: { type: 'scan', id: '214-2' } },
+  { actor: 'volunteer', revision: 2, command: { type: 'pickup' } },
+]
+
+test('refusal records zero accepted, preserves follow-up and never awards credit', () => {
+  const carrying = restore(JSON.stringify(carryingActions))
+  const refuse = { type: 'refuseDelivery' } as const
+  expect(reduceSession(carrying, { actor: 'donor', revision: 2, command: refuse })).toBe(carrying)
+  const refused = reduceSession(carrying, { actor: 'recipient', revision: 2, command: refuse })
+  expect(refused.batch.phase).toBe('refused')
+  expect(summary(refused.batch)).toMatchObject({ received: 0, unresolved: 50, mission: 5 })
+  expect(deliveryFollowUp(refused.batch)).toEqual({ owner: 'operator', custody: 'volunteer' })
+  for (const command of [
+    refuse,
+    { type: 'receive', outcome: 'all' },
+    { type: 'sendThanks', choice: 'lateRun' },
+    { type: 'prepareGuestNotice', channel: 'sms' },
+  ] as const) {
+    expect(reduceSession(refused, { actor: 'recipient', revision: 2, command })).toBe(refused)
+  }
+  expect(restore(serialize(refused))).toEqual(refused)
+})
+
+test('damage and deliberate communication replay without awarding the run twice', () => {
+  let session = restore(JSON.stringify(carryingActions))
+  const send = (command: Action['command'], actor: Action['actor'] = 'recipient') => {
+    session = reduceSession(session, { actor, revision: 2, command })
+  }
+  const carrying = session
+  send({ type: 'prepareGuestNotice', channel: 'print' })
+  expect(session).toBe(carrying)
+  send({ type: 'receive', outcome: 'damagedRolls' })
+  const damaged = session
+  expect(summary(damaged.batch)).toMatchObject({ received: 30, unresolved: 20, mission: 6 })
+  expect(deliveryFollowUp(damaged.batch)).toEqual({ owner: 'donor', custody: 'recipient' })
+  expect(damaged.batch.thanks).toBeUndefined()
+  expect(damaged.batch.noticeChannel).toBeUndefined()
+  send({ type: 'receive', outcome: 'all' })
+  send({ type: 'sendThanks', choice: 'receivedSafely' })
+  send({ type: 'prepareGuestNotice', channel: 'sms' }, 'donor')
+  expect(session).toBe(damaged)
+  send({ type: 'sendThanks', choice: 'lateRun' })
+  send({ type: 'prepareGuestNotice', channel: 'print' })
+  const print = session
+  send({ type: 'sendThanks', choice: 'lateRun' })
+  send({ type: 'prepareGuestNotice', channel: 'print' })
+  expect(session).toBe(print)
+  expect(restore(serialize(session)).batch).toMatchObject({ thanks: 'lateRun', noticeChannel: 'print' })
+  send({ type: 'prepareGuestNotice', channel: 'sms' })
+  expect(session.batch.noticeChannel).toBe('sms')
+  send({ type: 'withdrawGuestNotice' })
+  expect(session.batch.noticeChannel).toBeUndefined()
+  expect(summary(session.batch).mission).toBe(6)
+  expect(restore(serialize(session))).toEqual(session)
 })

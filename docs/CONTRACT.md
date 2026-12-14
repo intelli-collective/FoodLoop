@@ -62,6 +62,18 @@ The [seed](../src/scenarios/initial.ts) starts at `review`, revision 1, with 30 
 
 Wrong actor, stale revision, duplicate or out-of-order inputs leave the state unchanged. Revision denotes the approved load version, not an event counter. Reset is a shell action. There is currently no reopening a declined or received batch except Reset demo.
 
+## Delivery exceptions and communications
+
+| Recipient command | Available when | Result |
+|---|---|---|
+| `refuseDelivery` | Carrying with an approved load | Records zero accepted and moves to refused. Custody remains with the volunteer. The night operator follows up with the donor. No mission credit is awarded. |
+| `receive` with `damagedRolls` | Carrying with an approved load | Accepts pastries and records rolls as unresolved. The recipient sets the bag aside. The donor decides collection or disposal. The confirmed transport counts once. |
+| `sendThanks` with `choice` | Received and no prior thanks | Records a deliberate choice. `receivedSafely` is for a clean receipt and addresses the donor and volunteer. `lateRun` addresses the volunteer. Skipping requires no command. |
+| `prepareGuestNotice` with `channel` | Received with a positive accepted quantity | Records one selected channel, `print` or `sms`. This is a simulated notice ready for use. |
+| `withdrawGuestNotice` | A notice is prepared | Clears the recipient's selected channel. |
+
+Use `deliveryFollowUp(batch)` for the responsible role and custody. For a missing roll, the donor follows up and custody of the missing item is unconfirmed. Reports and role views can use `batch.receipt.outcome` to distinguish clean, partial, damaged and refused deliveries. Notice and thanks actions are replayable selections with no delivery service or guest data. Use the recipe declarations and the accepted items when rendering the notice.
+
 ## Derived data and storage
 
 - `total` sums items. `summary` returns approved, retained, received, unresolved, meals, kilograms and mission. Check `batch.approved` before showing an approved number. No receipt means unknown impact. Separate retained stock from disputed items.
@@ -71,6 +83,6 @@ Wrong actor, stale revision, duplicate or out-of-order inputs leave the state un
 
 ## Proposed extensions • M1 owns implementation
 
-Keep the seeded scenario for regression tests. Handle loss of connectivity, backup collection, refusal, dispute follow-up and guest service as separate events. Revisit storage versioning when replay semantics change.
+Keep the seeded scenario for regression tests. Handle loss of connectivity and backup collection as separate events. Revisit storage versioning when replay semantics change.
 
 Request a contract change with current phase, sender, proposed input, guards, expected next phase, invalid example, impacted owners and tests. See [integration](INTEGRATION.md).

@@ -169,3 +169,24 @@ for (const example of [
     await checkWidth()
   })
 }
+
+test('refused delivery keeps the load with the volunteer after reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('foodloop:v1:214')) return
+    sessionStorage.setItem('foodloop:v1:214', JSON.stringify([
+      { actor: 'recipient', revision: 1, command: { type: 'approve', rolls: 20 } },
+      { actor: 'donor', revision: 2, command: { type: 'release' } },
+      { actor: 'volunteer', revision: 2, command: { type: 'scan', id: '214-1' } },
+      { actor: 'volunteer', revision: 2, command: { type: 'scan', id: '214-2' } },
+      { actor: 'volunteer', revision: 2, command: { type: 'pickup' } },
+    ]))
+  })
+  await page.goto('/#/recipient')
+  await page.getByRole('button', { name: 'Refuse this delivery' }).click()
+  await expect(page.getByRole('heading', { name: 'Delivery refused' })).toBeVisible()
+  await expect(page.getByText('0 received · 50 unresolved')).toBeVisible()
+  await page.getByRole('link', { name: 'Volunteer', exact: true }).click()
+  await page.reload()
+  await expect(page.getByText('The volunteer keeps the bags.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Donation progress' })).toHaveCount(0)
+})
