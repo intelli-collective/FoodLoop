@@ -1,13 +1,18 @@
 import type { BagId, RoleProps } from '../../domain/batch'
 import { canPickup, summary } from '../../domain/selectors'
 import { Panel } from '../../ui/Panel'
+import { VolunteerRouteWait } from './VolunteerRouteWait'
 
 const bags: BagId[] = ['214-1', '214-2']
 
+const WAIT_PHASES = new Set(['estimate', 'offered', 'reserved', 'count', 'review', 'ready'])
+
 export default function Volunteer({ batch: b, send }: RoleProps) {
   const s = summary(b)
+  if (WAIT_PHASES.has(b.phase) || (b.paused && b.phase === 'released')) {
+    return <VolunteerRouteWait batch={b} send={send} />
+  }
   return <Panel title="Sanduni · Crew UoM">
-    {(b.phase === 'review' || b.phase === 'ready') && <p>Wait. Do not leave until Nuwan releases the batch.</p>}
     {b.phase === 'released' && <>
       <p>Go to the hotel. Verify both bags at pickup.</p>
       {bags.map((id, i) => <button key={id} disabled={b.scans.includes(id)}
