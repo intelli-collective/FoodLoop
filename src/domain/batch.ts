@@ -1,9 +1,11 @@
+import type { Allergen } from './allergens'
 import type { PlanningState } from './planning'
 
 export const roles = ['donor', 'recipient', 'volunteer'] as const
 export type Role = (typeof roles)[number]
 export type BagId = '214-1' | '214-2'
 export type Quantity = Readonly<{ pastries: number; rolls: number }>
+export type Allergens = Readonly<{ contains: readonly Allergen[]; may: readonly Allergen[] }>
 export type Phase = 'estimate' | 'offered' | 'reserved' | 'count' |
   'review' | 'ready' | 'released' | 'carrying' | 'received' | 'refused' | 'declined'
 export type Outcome = 'all' | 'missingRoll' | 'damagedRolls'
@@ -26,6 +28,8 @@ export type Batch = Readonly<{
   assignmentId?: string
   loadRevision?: number
   declarations?: Readonly<Record<keyof Quantity, DeclarationStatus>>
+  /** Set only for items the donor has marked. Read through allergensOf. */
+  allergens?: Readonly<Partial<Record<keyof Quantity, Allergens>>>
   counted: Quantity
   approved: Quantity | null
   scans: readonly BagId[]
@@ -43,6 +47,7 @@ export type Command =
   | { type: 'holdRoute'; offerId: string }
   | { type: 'confirmCount' | 'reviseCount'; counted: Quantity }
   | { type: 'declare'; item: keyof Quantity; status: 'verified' | 'unknown' }
+  | ({ type: 'markAllergens'; item: keyof Quantity } & Allergens)
   | { type: 'submitCount' }
   | { type: 'approve'; rolls: number }
   | { type: 'decline' }

@@ -1,6 +1,7 @@
+import { isVegetarian, listed, loadAllergens } from '../../domain/allergens'
 import { Icon, type IconName } from '../../ui/icons'
 import {
-  Avatar, Button, ButtonPair, Callout, Card, Facts, FoodArt, Handoff, Hero, IconTile, Note, Pill, Row, Screen,
+  Avatar, Button, ButtonPair, Card, Facts, FoodArt, Handoff, Hero, IconTile, Note, Pill, Row, Screen,
   TextLink, TopBar,
 } from '../../ui/kit'
 import { viewPath } from '../../ui/nav'
@@ -38,10 +39,7 @@ export function Tonight({ batch: b, send, go }: DonorProps) {
   return (
     <Screen role="donor" tab="" footer={
       b.phase === 'estimate' ? (
-        <ButtonPair>
-          <Button kind="secondary" compact href={viewPath('donor', 'forecast')}>Details</Button>
-          <Button icon="check" disabled={!eligible} onClick={() => send({ type: 'listOffer', candidateId: best.id })}>Send estimate</Button>
-        </ButtonPair>
+        <Button icon="check" disabled={!eligible} onClick={() => send({ type: 'listOffer', candidateId: best.id })}>Send estimate</Button>
       ) : b.phase === 'offered' ? <Handoff to="recipient">Switch to Mrs Kamala</Handoff>
         : !b.assignmentId ? <Handoff to="volunteer">Switch to Sanduni</Handoff>
           : <Button icon="chevronRight" onClick={() => go('count')}>Start the final count</Button>
@@ -67,10 +65,10 @@ export function Tonight({ batch: b, send, go }: DonorProps) {
           <span><FoodArt food="croissant" size={28} /><b>20–30</b> pastries</span>
           <span><FoodArt food="roll" size={28} /><b>15–25</b> rolls</span>
         </div>
-        <a className={s.why} href={viewPath('donor', 'forecast')}>
+        <p className={s.why}>
           <Icon name="spark" size={13} />
-          <span>Simulated estimate · past Tuesdays + banquet · <u>Why?</u></span>
-        </a>
+          <span>Simulated estimate · past Tuesdays + banquet</span>
+        </p>
       </section>
 
       <Card tight>
@@ -104,56 +102,11 @@ export function Tonight({ batch: b, send, go }: DonorProps) {
       </Card>
 
       <Card tight>
-        <Row lead={<IconTile icon="shield" tint="amber" size={38} />} title="Safety check" sub="Recorded at the 9:40 count"
-          end={<span className={s.dashes} aria-label="Not recorded yet"><i /><i /><i /><i /></span>} />
+        <Row lead={<IconTile icon="shield" tint="amber" size={38} />} title="Safety check"
+          sub={b.allergens ? `Contains ${listed(loadAllergens(b).contains)}` : 'Mark allergens such as wheat or dairy'}
+          href={viewPath('donor', 'safety-pastries')} chevron end={b.allergens && <Pill icon="check">Marked</Pill>} />
       </Card>
-    </Screen>
-  )
-}
-
-export function Forecast({ batch: b, go }: DonorProps) {
-  const { forecast } = planning(b)
-  const counts = b.planning?.sampleCounts ?? [36, 44, 38, 47, 35, 46]
-  const max = forecast.high
-  const open = b.phase === 'estimate'
-  return (
-    <Screen footer={<>
-      <Button icon="check" onClick={() => go()}>{open ? `Use ${range(b)}` : 'Back to home'}</Button>
-      {open && <TextLink href={viewPath('donor', 'no-surplus')}>No surplus tonight</TextLink>}
-    </>} role="donor">
-      <TopBar role="donor" title="Tonight’s estimate" back={home} plain />
-      <p className={s.eyebrow}>Simulated · simple average · sample data</p>
-      <h1 id="screen-title" tabIndex={-1} className={s.lead}>Why we expect {range(b)} items tonight</h1>
-      <Card>
-        <h2 className={s.chartTitle}>Bakery left over on past Tuesdays</h2>
-        <div className={s.chart}>
-          {counts.map((n, i) => (
-            <span key={i}><b>{n}</b><i style={{ height: `${(n / max) * 6.875}rem` }} />{tuesdays[i]}</span>
-          ))}
-          <span data-tonight="">
-            <b>{range(b)}</b>
-            <i style={{ height: '6.875rem', '--solid': `${(forecast.low / max) * 100}%` } as React.CSSProperties} />
-            Tonight
-          </span>
-        </div>
-      </Card>
-      <Card className={s.sums}>
-        {([
-          ['clock', 'Past 6 Tuesdays', 'Average left over', `${Math.round(forecast.sampleMean)}`],
-          ['crew', 'Banquet tonight · 120 guests', 'Demo assumption: banquets add a little', `+${forecast.assumedAdjustment}`],
-          ['spark', 'Range', 'Demo assumption: spread of past Tuesdays', `± ${forecast.uncertainty}`],
-        ] as [IconName, string, string, string][]).map(([icon, label, text, value]) => (
-          <div key={label}>
-            <IconTile icon={icon} size={34} />
-            <span><small>{label}</small>{text}</span>
-            <b>{value}</b>
-          </div>
-        ))}
-      </Card>
-      <Callout tone="mint">
-        <b>Your 9:45 pm count always wins.</b> The estimate only gives the recipient and volunteer early notice.
-        Nothing is released from an estimate. With no history, staff enter a range by hand.
-      </Callout>
+      {b.phase === 'estimate' && <TextLink href={viewPath('donor', 'no-surplus')}>No surplus tonight</TextLink>}
     </Screen>
   )
 }
@@ -164,7 +117,7 @@ export function Match({ batch: b }: DonorProps) {
     ['nav', 'Distance', '3.4 km', 'Closest open recipient'],
     ['bag', 'Room tonight', '30 + 25 items', `Fits ${range(b)} expected`],
     ['clock', 'Arrival vs window', '~10:45 pm', 'Window 10:15–11:00 · fits'],
-    ['leaf', 'Dietary fit', 'Vegetarian · egg OK', 'Matches its needs list'],
+    ['leaf', 'Dietary fit', isVegetarian(b) ? 'Vegetarian · egg OK' : 'Not vegetarian', isVegetarian(b) ? 'Matches its needs list' : 'You marked fish or shellfish'],
     ['crew', 'Fair turn', 'Seaside is next in turn', 'Too small tonight, so Temple'],
   ]
   return (
@@ -204,7 +157,7 @@ export function Match({ batch: b }: DonorProps) {
 export function NoSurplus() {
   return (
     <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to home</Button>}>
-      <TopBar role="donor" title="No surplus" back={viewPath('donor', 'forecast')} />
+      <TopBar role="donor" title="No surplus" back={home} />
       <Hero tone="ink" icon="home" chip="Closed" title="No surplus tonight. Nothing is sent." />
       <Facts tint="peach" rows={[
         ['pot', 'Offer', 'No offer to any recipient'],

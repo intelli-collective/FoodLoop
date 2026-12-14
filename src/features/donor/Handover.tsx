@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { allergens, allergensOf } from '../../domain/allergens'
 import type { Quantity } from '../../domain/batch'
 import { canRelease, canSubmitCount, summary, total } from '../../domain/selectors'
 import { simulatedCount } from '../../scenarios/planning'
@@ -8,6 +9,7 @@ import {
   SectionLabel, Segmented, TextLink, Timeline, TopBar,
 } from '../../ui/kit'
 import { viewPath } from '../../ui/nav'
+import { allergenName } from './Safety'
 import type { DonorProps } from './shared'
 import s from './donor.module.css'
 
@@ -68,21 +70,14 @@ export function Count({ batch: b, send, go, correcting = false }: DonorProps & {
   )
 }
 
-const others = ['Fish', 'Crustaceans', 'Molluscs', 'Mustard', 'Celery', 'Lupin', 'Sulphites']
 const records = {
   pastries: {
-    contains: ['Gluten (wheat)', 'Milk', 'Eggs'],
-    may: ['Tree nuts', 'Peanuts', 'Soy', 'Sesame'],
-    absent: others,
     note: 'Chef Ruwan’s record. Nothing counts as absent until checked.',
     source: 'Recipe card + flour supplier label',
     checked: 'Checked by Chef Ruwan · 9:35 pm · almond pastries share the bench',
     footnote: 'The donor supplies this. FoodLoop does not test food or confirm cross-contact. Anything not verified holds that item.',
   },
   rolls: {
-    contains: ['Gluten (wheat)', 'Sesame'],
-    may: [],
-    absent: ['Milk', 'Eggs', 'Peanuts', 'Tree nuts', 'Soy', ...others],
     note: 'Recorded by Chef Ruwan at 9:37 pm, after the label check.',
     source: 'Bakery recipe card + new roll labels',
     checked: 'Checked by Chef Ruwan · 9:37 pm',
@@ -103,6 +98,8 @@ function Tags({ title, tone, items, extra }: { title: string; tone: string; item
 
 export function Declarations({ batch: b, send, go, item }: DonorProps & { item: keyof Quantity }) {
   const record = records[item]
+  const { contains, may } = allergensOf(b, item)
+  const absent = allergens.filter(a => !contains.includes(a) && !may.includes(a))
   const rolls = item === 'rolls'
   const count = b.counted[item]
   const done = (key: keyof Quantity) => b.declarations?.[key] === 'verified'
@@ -129,14 +126,15 @@ export function Declarations({ batch: b, send, go, item }: DonorProps & { item: 
         art={[rolls ? 'roll' : 'croissant']} artSize={66}>{record.note}</Hero>
       <Segmented items={[tab('pastries', 'Pastries'), tab('rolls', 'Rolls')]} />
       <Card className={s.declaration}>
-        <Tags title="Contains" tone="contains" items={record.contains} />
-        <Tags title="May contain" tone="may" items={record.may} />
-        <Tags title="Checked: not present" tone="absent" items={record.absent} />
+        <Tags title="Contains" tone="contains" items={contains.map(allergenName)} />
+        <Tags title="May contain" tone="may" items={may.map(allergenName)} />
+        <Tags title="Checked: not present" tone="absent" items={absent.map(allergenName)} />
         <Tags title="Not verified" tone="unknown" items={[]} />
       </Card>
       <Card tight>
         <Row lead={<IconTile icon="user" size={36} />} title={record.source} sub={record.checked} />
       </Card>
+      <TextLink strong href={viewPath('donor', `safety-${item}`)}>Change these allergens</TextLink>
       <Note>{record.footnote}</Note>
     </Screen>
   )

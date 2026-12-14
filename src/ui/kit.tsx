@@ -46,7 +46,20 @@ export function BottomNav({ role, active }: { role: Role; active: string }) {
 /** Sits above the product screens: what kind of session this is, who you are, and the way out. */
 function SessionBar({ role }: { role: Role }) {
   const shell = useShell()
+  const [asking, setAsking] = useState(false)
   if (!shell) return null
+  // Resetting loses the night, so it takes a second, deliberate tap.
+  if (asking) {
+    return (
+      <div className={s.session} role="group" aria-label="Reset tonight?">
+        <span>Reset tonight and start again?</span>
+        <div>
+          <button type="button" autoFocus onClick={() => setAsking(false)}>Cancel</button>
+          <button type="button" data-strong="" onClick={() => { setAsking(false); shell.onNewNight() }}>Yes, reset</button>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className={s.session}>
       {shell.mode === 'free' ? (
@@ -54,7 +67,10 @@ function SessionBar({ role }: { role: Role }) {
           {roles.map(r => <a key={r} href={viewPath(r)} aria-current={r === role ? 'true' : undefined}>{roleName[r]}</a>)}
         </nav>
       ) : <span>Guided demo · {roleName[role]}</span>}
-      <button type="button" onClick={shell.onExit}>{shell.mode === 'free' ? 'Exit' : 'Exit demo'}</button>
+      <div>
+        <button type="button" onClick={() => setAsking(true)}>Reset</button>
+        <button type="button" onClick={shell.onExit}>{shell.mode === 'free' ? 'Exit' : 'Exit demo'}</button>
+      </div>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { listed, loadAllergens } from '../../domain/allergens'
 import { canPickup, total } from '../../domain/selectors'
 import mapRoute from '../../assets/v5/mapRoute.svg'
 import { Icon } from '../../ui/icons'
@@ -36,7 +37,7 @@ export function Go({ batch: b, send, go }: VolunteerProps) {
           <Stops pickup="Service entrance · ask for Nuwan" pickupTime="10:12" drop="Side door · receives until 11:00 pm" dropTime="10:40" />
           <div className={s.bagLine}>
             <FoodArt food="bag" size={36} />
-            <div><b>2 sealed bags</b><small>{q.pastries} pastries · {q.rolls} rolls · good until 8 am</small><em>Contains wheat, milk, egg, sesame</em></div>
+            <div><b>2 sealed bags</b><small>{q.pastries} pastries · {q.rolls} rolls · good until 8 am</small><em>Contains {listed(loadAllergens(b).contains)}</em></div>
           </div>
         </Card>
         <div className={s.contacts}>

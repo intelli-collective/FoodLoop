@@ -65,8 +65,6 @@ test('Back returns to the screen the person came from', async ({ page }) => {
   const back = () => page.getByRole('link', { name: 'Back', exact: true }).click()
   await open(page, [], '/donor/profile')
   await page.getByRole('link', { name: 'Home', exact: true }).click()
-  await page.getByRole('link', { name: /Why\?/ }).click()
-  await tap(page, 'Use 35–55')
   await page.getByRole('link', { name: 'Why', exact: true }).click()
   await page.getByRole('link', { name: 'Other options' }).click()
   await back()

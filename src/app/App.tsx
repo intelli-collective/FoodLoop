@@ -15,6 +15,8 @@ const titles: Record<Role | StartRoute, string> = {
   welcome: 'FoodLoop',
   roles: 'Choose a role · FoodLoop',
   guide: 'Reviewer guide · FoodLoop',
+  login: 'Log in · FoodLoop',
+  signup: 'Sign up · FoodLoop',
   donor: 'Donor · FoodLoop',
   recipient: 'Recipient · FoodLoop',
   volunteer: 'Volunteer · FoodLoop',
@@ -22,7 +24,7 @@ const titles: Record<Role | StartRoute, string> = {
 
 function readRoute(): Role | StartRoute {
   const first = location.hash.split('/')[1]
-  if (first === 'roles' || first === 'guide') return first
+  if (first === 'roles' || first === 'guide' || first === 'login' || first === 'signup') return first
   return roles.find(r => r === first) ?? 'welcome'
 }
 
@@ -68,7 +70,7 @@ export default function App() {
     location.hash = path
   }
 
-  if (route === 'welcome' || route === 'guide' || route === 'roles') {
+  if (route === 'welcome' || route === 'guide' || route === 'roles' || route === 'login' || route === 'signup') {
     return <StartScreen route={route} storageWarning={storageWarning}
       onStartOver={() => restart(session.scenario === 'guided' ? 'guided' : 'unassisted', '/')}
       onStart={() => dispatch({ start: 'unassisted' })}

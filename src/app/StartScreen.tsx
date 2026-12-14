@@ -5,7 +5,7 @@ import { Icon, type IconName } from '../ui/icons'
 import { scenarios, type ScenarioKey } from './guide'
 import styles from './StartScreen.module.css'
 
-export type StartRoute = 'welcome' | 'roles' | 'guide'
+export type StartRoute = 'welcome' | 'roles' | 'guide' | 'login' | 'signup'
 
 export const roleNames: Record<Role, string> = {
   donor: 'Donor',
@@ -46,6 +46,42 @@ function WelcomeArtwork() {
   </div>
 }
 
+/** Shows the account screens only. Fields are never read, stored or sent. */
+function AccountForm({ signup, onContinue }: { signup: boolean; onContinue: () => void }) {
+  return <main className={styles.account}>
+    <div>
+      <h1 id="screen-title" tabIndex={-1}>{signup ? 'Join FoodLoop' : 'Welcome back'}</h1>
+      <p>{signup ? 'Share, carry or receive good food tonight.' : 'Log in to see tonight’s food.'}</p>
+    </div>
+    <form autoComplete="off" onSubmit={e => {
+      e.preventDefault()
+      e.currentTarget.reset()
+      onContinue()
+      location.hash = '/roles'
+    }}>
+      {signup && <>
+        <fieldset>
+          <legend>I am a</legend>
+          <div className={styles.accountRoles}>
+            {roleCards.map(({ role }, i) => <label key={role}>
+              <input type="radio" name="role" defaultChecked={i === 0} />
+              <span><Icon name={roleIcons[role]} size={20} />{roleNames[role]}</span>
+            </label>)}
+          </div>
+        </fieldset>
+        <label>Name or organisation<input type="text" autoComplete="off" placeholder="Harbourline Hotel" /></label>
+      </>}
+      <label>Email<input type="email" autoComplete="off" placeholder="name@example.com" /></label>
+      <label>Password<input type="password" autoComplete="off" placeholder="••••••••" /></label>
+      <p className={styles.accountNote}><Icon name="shield" size={15} />Design preview. Nothing you type is checked, saved or sent.</p>
+      <button type="submit" className={styles.primary}>{signup ? 'Create account' : 'Log in'}</button>
+    </form>
+    <a className={styles.lightLink} href={signup ? '#/login' : '#/signup'}>
+      {signup ? 'Already have an account? Log in' : 'New here? Sign up'}<Icon name="chevronRight" size={14} />
+    </a>
+  </main>
+}
+
 function SmsLink({ label }: { label: string }) {
   return <a href="#/recipient/sms" className={styles.sms}><Icon name="chat" size={18} />{label}</a>
 }
@@ -69,6 +105,7 @@ export function StartScreen({ route, onStartOver, onStart, onPlay, onUnassisted,
       </a>
       {route === 'welcome' && <span className={styles.language} lang="en"><Icon name="globe" size={15} />English</span>}
       {route === 'roles' && <a className={styles.headerLink} href="#/guide">Guide <Icon name="chevronRight" size={14} /></a>}
+      {(route === 'login' || route === 'signup') && <a className={styles.headerLink} href="#/">Close</a>}
       {route === 'guide' && <span className={styles.guideLabel}>Reviewer guide</span>}
     </header>
 
@@ -81,10 +118,16 @@ export function StartScreen({ route, onStartOver, onStart, onPlay, onUnassisted,
       </div>
       <div className={styles.welcomeActions}>
         <a className={styles.primary} href="#/roles" onClick={onStart}>Try it yourself</a>
+        <div className={styles.accountLinks}>
+          <a href="#/login">Log in</a>
+          <a href="#/signup">Sign up</a>
+        </div>
         <a className={styles.lightLink} href="#/guide">See the guided demo <Icon name="chevronRight" size={14} /></a>
       </div>
       {storageWarning}
     </main>}
+
+    {(route === 'login' || route === 'signup') && <AccountForm key={route} signup={route === 'signup'} onContinue={onStart} />}
 
     {route === 'roles' && <main className={styles.content}>
       <div className={styles.intro}>

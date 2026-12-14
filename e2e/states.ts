@@ -22,7 +22,7 @@ const noVolunteer: ScenarioStep[] = [...held, ['volunteer', { type: 'withdrawRou
 export const boards: Record<string, readonly [ScenarioStep[], string]> = {
   'Start-0-Guide': [[], '/guide'], 'Start-1-Welcome': [[], ''], 'Start-2-Role': [[], '/roles'],
   'Donor-1-Tonight': [[], '/donor'], 'Donor-1b-WhyMatch': [[], '/donor/match'],
-  'Donor-1c-Forecast': [[], '/donor/forecast'], 'Donor-1n-NoSurplus': [[], '/donor/no-surplus'],
+  'Donor-1n-NoSurplus': [[], '/donor/no-surplus'],
   'Donor-1r-Review': [[], '/donor/review'], 'Donor-1q-Review': [[], '/donor/review-requested'],
   'Donor-2-Count': [held, '/donor/count'], 'Donor-2c-Allergens': [counting, '/donor/declare-pastries'],
   'Donor-2d-Rolls': [onePart, '/donor/declare-rolls'], 'Donor-2v-Verified': [verified, '/donor'],
@@ -46,6 +46,7 @@ export const boards: Record<string, readonly [ScenarioStep[], string]> = {
   'Recipient-3b-Done': [received, '/recipient'], 'Recipient-3t-Thanks': [received, '/recipient/thanks'],
   'Recipient-4-SMS': [[], '/recipient/sms'], 'Recipient-5-Guests': [received, '/recipient/guests'],
   'Recipient-5s-Shared': [[...received, ['recipient', { type: 'prepareGuestNotice', channel: 'sms' }]], '/recipient/shared'],
+  'Safety check': [[], '/donor/safety-pastries'], 'Safety check during the count': [counting, '/donor/safety-rolls'],
   'Deliveries during a run': [carrying, '/recipient/deliveries'], 'Decline confirmation': [offered, '/recipient/decline'],
   'Run complete': [received, '/volunteer'], 'Offer closed': [[...offered, ['recipient', { type: 'decline' }]], '/donor'],
   'Recipient-6-NoDeliveries': [held, '/recipient/deliveries'], 'Recipient-7-Profile': [[], '/recipient/profile'],

@@ -142,10 +142,12 @@
 .number button:disabled { opacity: .4; }
 .number input { width: 2.4em; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: .875rem; background: #f3f2ee; text-align: center; font: inherit; font-weight: 640; font-size: 1.25rem; appearance: textfield; }
 .number input::-webkit-inner-spin-button { display: none; }
-.session { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: calc(4px + env(safe-area-inset-top)) 12px 4px 20px; background: var(--ink); color: #dfe6e2; font-size: .8125rem; }
-.session nav { display: flex; flex-wrap: wrap; gap: 2px; margin-left: -10px; }
-.session a, .session button { min-height: 36px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; font-weight: 560; }
+.session { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: calc(4px + env(safe-area-inset-top)) 12px 4px 16px; background: var(--ink); color: #dfe6e2; font-size: .8125rem; }
+.session nav, .session > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.session nav { gap: 0; margin-left: -8px; }
+.session a, .session button { min-height: 36px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; font-weight: 560; }
 .session a[aria-current] { background: #fff; color: var(--ink); }
 .session button { border: 1px solid rgba(255, 255, 255, .35); color: #fff; }
+.session button[data-strong] { background: #fff; color: var(--ink); }
 .session :focus-visible { outline-color: #fff; }
 .waiting { padding: .5rem; text-align: center; font-size: .84375rem; font-weight: 560; color: var(--muted); }

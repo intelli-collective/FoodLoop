@@ -1,3 +1,4 @@
+import { listed, loadAllergens } from '../../domain/allergens'
 import { summary, total } from '../../domain/selectors'
 import mapOffer from '../../assets/v5/mapOffer.svg'
 import { Icon } from '../../ui/icons'
@@ -55,7 +56,7 @@ export function NewRun({ batch: b, send, go }: VolunteerProps) {
             <div><b>3.4 km</b>12 min detour</div>
             <div><b>8:00 am</b>good until</div>
           </div>
-          <p className={s.contains}><Icon name="shield" size={13} />Contains wheat, milk, egg, sesame</p>
+          <p className={s.contains}><Icon name="shield" size={13} />Contains {listed(loadAllergens(b).contains)}</p>
         </Card>
         <Card>
           <Row lead={<Ring value={mission} max={8} size={44} label={`${mission} of 8 runs done`}><b>{mission}/8</b></Ring>}

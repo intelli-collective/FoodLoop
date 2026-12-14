@@ -1,3 +1,4 @@
+import { canMarkAllergens, isValidMark } from './allergens'
 import type { Action, Batch } from './batch'
 import { summarizePlanning } from './planning'
 import { canApprove, canPickup, canPrepareGuestNotice, canRelease, canSubmitCount, isValidCount } from './selectors'
@@ -48,6 +49,12 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
           (c.status !== 'verified' && c.status !== 'unknown') ||
           b.declarations[c.item] === c.status) return b
       return { ...b, declarations: { ...b.declarations, [c.item]: c.status } }
+    case 'markAllergens':
+      if (actor !== 'donor' || !canMarkAllergens(b) || (c.item !== 'pastries' && c.item !== 'rolls') ||
+          !isValidMark(c)) return b
+      // A changed record must be declared again before the count can be sent.
+      return { ...b, allergens: { ...b.allergens, [c.item]: { contains: c.contains, may: c.may } },
+        ...(b.declarations && { declarations: { ...b.declarations, [c.item]: 'pending' as const } }) }
     case 'submitCount':
       return actor === 'donor' && canSubmitCount(b)
         ? { ...b, phase: 'review', verified: true } : b
