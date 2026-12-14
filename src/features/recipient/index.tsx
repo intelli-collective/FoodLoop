@@ -12,7 +12,7 @@ export default function Recipient({ batch: b, send }: RoleProps) {
   if (!b.paused && (b.phase === 'review' || b.phase === 'ready' || b.phase === 'released')) {
     return <RecipientCapacity batch={b} send={send} />
   }
-  if (!b.paused && (b.phase === 'carrying' || b.phase === 'received')) {
+  if (!b.paused && (b.phase === 'carrying' || b.phase === 'received' || b.phase === 'refused')) {
     return <RecipientReceipt batch={b} send={send} />
   }
   return <Panel title="Temple Community Kitchen">
