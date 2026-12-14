@@ -135,7 +135,7 @@ export function Waiting({ batch: b, send }: VolunteerProps) {
           : <Handoff to="donor">Donor counts the food</Handoff>}
       <Button kind="secondary" onClick={() => send({ type: 'withdrawRoute' })}>I can no longer go</Button>
     </>}>
-      <TopBar role="volunteer" title="Tonight’s run" back={viewPath('volunteer', 'updates')} />
+      <TopBar role="volunteer" title="Tonight’s run" back="#/roles" />
       {b.paused ? (
         <Hero tone="amber" icon="clock" chip="Paused" title="Batch paused by Nuwan. Stay put.">
           Don’t leave. You’ll get an update when the hotel resumes.
@@ -165,7 +165,7 @@ export function Waiting({ batch: b, send }: VolunteerProps) {
 export function Offline({ batch: b, send }: VolunteerProps) {
   return (
     <Screen role="volunteer" tab="" footer={<Button kind="secondary" onClick={() => send({ type: 'retryConnection' })}>Try again</Button>}>
-      <TopBar role="volunteer" title="Tonight’s run" back={viewPath('volunteer', 'profile')} />
+      <TopBar role="volunteer" title="Tonight’s run" back="#/roles" />
       <Hero tone="ink" icon="globe" chip="Simulated offline" title="No connection. Don’t leave.">
         Last confirmed 9:52 pm · Rev {b.revision} · {b.phase === 'released' ? 'Released. Check by SMS before you leave.' : 'Held, waiting for release.'} An old message can never mean Go.
       </Hero>
@@ -179,12 +179,23 @@ export function Offline({ batch: b, send }: VolunteerProps) {
 }
 
 export function Cancelled({ batch: b }: VolunteerProps) {
+  // Declined before the count means no run was ever held, so there is nothing to cancel.
+  if (b.phase === 'declined' && !total(b.counted)) {
+    return (
+      <Screen role="volunteer" tab="">
+        <TopBar role="volunteer" title="Runs" back="#/roles" />
+        <Hero tone="ink" icon="bike" chip="Closed" title="No run tonight">
+          The kitchen said not tonight, so no pickup is needed. This never counts against you.
+        </Hero>
+      </Screen>
+    )
+  }
   const reason = b.phase === 'declined' ? 'The recipient said not tonight.'
     : b.transportRecovery === 'windowClosed' ? 'The recipient now closes at 10:30 pm. The earliest arrival, 10:40 pm, would miss it. No alternative fits tonight.'
       : 'The recipient’s backup collection applies, so no run is needed.'
   return (
     <Screen role="volunteer" tab="" footer={<Button icon="check" href={viewPath('volunteer', 'rewards')}>OK, got it</Button>}>
-      <TopBar role="volunteer" title="Tonight’s run" back={viewPath('volunteer', 'updates')} />
+      <TopBar role="volunteer" title="Tonight’s run" back="#/roles" />
       <Hero tone="peach" icon="shield" chip="Cancelled 9:50 pm" title="Do not depart.">{reason}</Hero>
       <Card>
         <Row lead={<IconTile icon="home" />} title="Food stays at Harbourline" sub={b.transportRecovery?.startsWith('backup') ? 'Nuwan is told' : 'Nuwan is told · not donated tonight'} />
@@ -198,12 +209,32 @@ export function Cancelled({ batch: b }: VolunteerProps) {
 export function Refused() {
   return (
     <Screen role="volunteer" tab="">
-      <TopBar role="volunteer" title="Tonight’s run" back={viewPath('volunteer', 'updates')} />
+      <TopBar role="volunteer" title="Tonight’s run" back="#/roles" />
       <Hero tone="ink" icon="shield" chip="Refused" title="The kitchen refused the delivery." />
       <Facts tint="amber" rows={[
         ['bag', 'Bags', 'Keep both sealed; you still have custody'],
         ['phone', 'Next step', 'Call the night operator (simulated relay)'],
         ['trophy', 'Credit', 'No extra credit · no penalty'],
+      ]} />
+    </Screen>
+  )
+}
+
+export function RunDone({ batch: b }: VolunteerProps) {
+  const sum = summary(b)
+  return (
+    <Screen role="volunteer" tab="" footer={<>
+      <Button icon="trophy" href={viewPath('volunteer', 'rewards')}>See your run credit</Button>
+      <Handoff to="donor" view="record">Donor sees the record</Handoff>
+    </>}>
+      <TopBar role="volunteer" title="Tonight’s run" back="#/roles" />
+      <Hero icon="check" chip="Complete · 10:45 pm" title="Run complete. Thank you." art={['bag', 'bag']} artSize={52}>
+        The kitchen confirmed what arrived. You are no longer responsible for the food.
+      </Hero>
+      <Facts tint="amber" rows={[
+        ['bag', 'Accepted', `${sum.received} of ${sum.approved} items`],
+        ...(sum.unresolved ? [['shield', 'Needs follow-up', `${sum.unresolved} unresolved · Nuwan checks it, not you`] as const] : []),
+        ['home', 'Delivered to', 'Temple Community Kitchen · side door'],
       ]} />
     </Screen>
   )

@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { canApprove, summary, total } from '../../domain/selectors'
 import mapMini from '../../assets/v5/mapMini.svg'
 import { Icon, type IconName } from '../../ui/icons'
 import {
-  Avatar, Button, ButtonPair, Card, Facts, FoodArt, FoodRow, Handoff, Hero, IconTile, Note, Pill, Row, Screen,
+  Avatar, Button, ButtonPair, Card, Facts, FoodArt, FoodRow, Handoff, Hero, IconTile, Note, NumberField, Pill, Row, Screen,
   Stepper, TopBar,
 } from '../../ui/kit'
 import { viewPath } from '../../ui/nav'
@@ -11,11 +12,11 @@ import s from './recipient.module.css'
 
 const home = viewPath('recipient')
 
-export function Offer({ send, batch: b, go }: RecipientProps) {
+export function Offer({ batch: b, go }: RecipientProps) {
   return (
     <Screen role="recipient" tab="" footer={
       <ButtonPair>
-        <Button kind="secondary" compact onClick={() => send({ type: 'decline' })}>Not tonight</Button>
+        <Button kind="secondary" compact onClick={() => go('decline')}>Not tonight</Button>
         <Button icon="check" disabled={!b.offerId} onClick={() => go('plan')}>Reserve up to 55</Button>
       </ButtonPair>
     }>
@@ -116,7 +117,7 @@ export function Review({ batch: b, send, go }: RecipientProps) {
   const less = Math.max(1, b.counted.rolls - 4)
   return (
     <Screen role="recipient" tab="">
-      <TopBar role="recipient" title="Final count" back={home + '/deliveries'} />
+      <TopBar role="recipient" title="Final count" back="#/roles" />
       <Hero tone="ink" chip="Final count" title={`${all} items ready`} art={['roll', 'croissant']} artSize={36}>
         2 food photos from Harbourline · 9:40 pm
       </Hero>
@@ -132,18 +133,18 @@ export function Review({ batch: b, send, go }: RecipientProps) {
         disabled={!canApprove(b, b.counted.rolls)} onClick={() => send({ type: 'approve', rolls: b.counted.rolls })} />
       {less < b.counted.rolls && (
         <Choice icon="minus" tint="amber" title={`Take ${less} rolls (${b.counted.pastries + less} total)`}
-          sub={`Keep pastries at ${b.counted.pastries} · ${b.counted.rolls - less} rolls stay at the hotel`}
+          sub={`Keep pastries at ${b.counted.pastries} · ${b.counted.rolls - less} rolls stay at the hotel, or choose your own number`}
           disabled={!canApprove(b, less)} onClick={() => go('take50')} />
       )}
       <Choice icon="clock" tint="peach" title="We close early tonight" sub="Rechecks the arrival time"
         disabled={!b.windowFits} onClick={() => send({ type: 'closeDeliveryWindow' })} />
-      <Choice icon="chevronLeft" tint="plain" title="Withdraw" sub="No reason needed" disabled={b.paused} onClick={() => send({ type: 'decline' })} />
+      <Choice icon="chevronLeft" tint="plain" title="Withdraw" sub="No reason needed" disabled={b.paused} onClick={() => go('decline')} />
     </Screen>
   )
 }
 
 export function Take50({ batch: b, send, go }: RecipientProps) {
-  const less = Math.max(1, b.counted.rolls - 4)
+  const [less, setLess] = useState(Math.max(1, b.counted.rolls - 4))
   const all = b.counted.pastries + less
   return (
     <Screen role="recipient" tab="" footer={
@@ -157,7 +158,8 @@ export function Take50({ batch: b, send, go }: RecipientProps) {
       </Hero>
       <Card>
         <FoodRow food="croissant" title="Pastries" sub="Unchanged" count={b.counted.pastries} />
-        <FoodRow food="roll" title="Rolls" sub={`${b.counted.rolls} counted · ${b.counted.rolls - less} stay with the donor`} count={less} />
+        <FoodRow food="roll" title="Rolls" sub={`${b.counted.rolls} counted · ${b.counted.rolls - less} stay with the donor`}
+          count={<NumberField label="rolls" max={b.counted.rolls} value={less} onChange={setLess} />} />
       </Card>
       <Card>
         <p className={s.cardTitle}>Reason <span className={s.small}>optional · left blank</span></p>
@@ -175,7 +177,7 @@ export function Waiting({ batch: b }: RecipientProps) {
   if (b.paused) {
     return (
       <Screen role="recipient" tab="">
-        <TopBar role="recipient" title="Paused" back={home + '/deliveries'} />
+        <TopBar role="recipient" title="Paused" back="#/roles" />
         <Hero tone="amber" icon="clock" chip="Paused" title="The hotel paused the batch.">
           Waiting for the donor. Nothing leaves until they resume and release.
         </Hero>
@@ -186,7 +188,7 @@ export function Waiting({ batch: b }: RecipientProps) {
     const sum = summary(b)
     return (
       <Screen role="recipient" tab="" footer={<Handoff to="donor">Nuwan reviews and releases</Handoff>}>
-        <TopBar role="recipient" title={`Accepted ${sum.approved}`} back={home + '/deliveries'} />
+        <TopBar role="recipient" title={`Accepted ${sum.approved}`} back="#/roles" />
         <Hero tone="amber" icon="clock" chip="Waiting" title={`${sum.approved} accepted. Waiting for the donor to release.`} />
         <Facts tint="mint" rows={[
           ['bag', 'Load', `${b.approved!.pastries} pastries + ${b.approved!.rolls} rolls · fits your 5:12 pm reservation`],
@@ -222,10 +224,30 @@ export function Waiting({ batch: b }: RecipientProps) {
   )
 }
 
+/** Declining closes the night for all three people, so it takes a second, deliberate tap. */
+export function ConfirmDecline({ send, go }: RecipientProps) {
+  return (
+    <Screen role="recipient" tab="" footer={<>
+      <Button kind="danger" onClick={() => { send({ type: 'decline' }); go() }}>Yes, not tonight</Button>
+      <Button kind="secondary" onClick={() => go()}>Keep the offer</Button>
+    </>}>
+      <TopBar role="recipient" title="Not tonight?" back={home} />
+      <Hero tone="ink" icon="pot" chip="Please confirm" title="Close tonight’s offer?">
+        No reason needed, and it never reduces future offers.
+      </Hero>
+      <Facts tint="mint" rows={[
+        ['pot', 'Donor', 'Nuwan is told; the food stays at the hotel'],
+        ['bike', 'Volunteer', 'No run goes ahead'],
+        ['clock', 'After this', 'Tonight’s offer cannot be reopened'],
+      ]} />
+    </Screen>
+  )
+}
+
 export function Declined({ closedEarly }: { closedEarly?: boolean }) {
   return (
-    <Screen role="recipient" tab="" footer={<Button kind="secondary" href={home + '/deliveries'}>Back to deliveries</Button>}>
-      <TopBar role="recipient" title="Offer closed" back={home + '/profile'} />
+    <Screen role="recipient" tab="" >
+      <TopBar role="recipient" title="Offer closed" back="#/roles" />
       <Hero tone="ink" icon="check" chip="Closed"
         title={closedEarly ? 'You close early. Nothing is delivered tonight.' : 'You said not tonight. The offer is closed.'} />
       <Facts tint="mint" rows={[
@@ -243,7 +265,7 @@ export function Backup({ batch: b, send }: RecipientProps) {
   if (state === 'backupFailed') {
     return (
       <Screen role="recipient" tab="">
-        <TopBar role="recipient" title="Not donated" back={home + '/deliveries'} />
+        <TopBar role="recipient" title="Not donated" back="#/roles" />
         <Hero tone="ink" icon="home" chip="Closed" title="Not donated · retained by the hotel" />
         <Facts tint="mint" rows={[
           ['bag', 'Delivered', '0 items'],
@@ -260,7 +282,7 @@ export function Backup({ batch: b, send }: RecipientProps) {
         <Button icon="check" onClick={() => send({ type: 'finishBackupCollection', outcome: 'collected' })}>We collected and counted it</Button>
         <Button kind="secondary" onClick={() => send({ type: 'finishBackupCollection', outcome: 'failed' })}>Collection failed</Button>
       </>}>
-        <TopBar role="recipient" title="Awaiting collection" back={home + '/deliveries'} />
+        <TopBar role="recipient" title="Awaiting collection" back="#/roles" />
         <Hero tone="amber" icon="clock" chip="Waiting" title="Awaiting collection by 7:30 am" />
         <Facts tint="mint" rows={[
           ['shield', 'Custody', 'Harbourline Hotel (donor) until handover'],
@@ -280,7 +302,7 @@ export function Backup({ batch: b, send }: RecipientProps) {
         send({ type: 'finishBackupCollection', outcome: 'failed' })
       }}>We can’t collect after all</Button>
     </> : <Handoff to="volunteer">A volunteer can still hold the run</Handoff>}>
-      <TopBar role="recipient" title="Backup plan" back={home + '/deliveries'} />
+      <TopBar role="recipient" title="Backup plan" back="#/roles" />
       <Hero tone="amber" icon="home" chip="Backup plan" title="No volunteer tonight. Your backup applies.">
         You chose this at 5:12 pm: collect by 7:30 am, Wed 9 Dec.
       </Hero>

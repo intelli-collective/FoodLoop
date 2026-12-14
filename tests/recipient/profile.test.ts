@@ -13,11 +13,11 @@ describe('Recipient empty deliveries, profile and bottom navigation', () => {
     for (const label of ['Offers', 'Deliveries', 'Profile']) expect(copy).toContain(label)
   })
 
-  test('shows empty deliveries with the way back to the offer', () => {
+  test('shows empty deliveries for tonight above earlier ones', () => {
     const copy = text(createElement(Deliveries, { batch: ready, send: noop, go: noop }))
     expect(copy).toContain('No deliveries yet')
     expect(copy).toContain('Batch #214 is not released yet.')
-    expect(copy).toContain('Back to the offer')
+    expect(copy).toContain('Earlier in December')
   })
 
   test('renders the sample profile with its active tab and no actions', () => {
