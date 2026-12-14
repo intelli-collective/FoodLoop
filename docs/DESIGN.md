@@ -1,13 +1,13 @@
 # Design implementation
 
-Use [the V5 screen index](reference/SCREENS.md) for visual references. Apply [known corrections](reference/KNOWN_ISSUES.md) before recreating an interaction. Distinguish the integration sandbox from the final UI.
+Use [the V5 screen index](reference/SCREENS.md) for visual references. Apply [known corrections](reference/KNOWN_ISSUES.md) before recreating an interaction. The app is the V5 design built as a full-screen mobile web app.
 
 ## Shared rules
 
 - Design for the reference 390 × 844 canvas and keep everything reachable at 320 and 360 px. Use normal scrolling, safe-area padding and flexible content. Never crop the last action to match a screenshot.
-- M1 maintains [global tokens](../src/ui/base.css) and [Panel](../src/ui/Panel.tsx). Use forest #0B3D2E for primary actions, ink #0F1A15, ground #F3F2EE, mint for positive states, amber or peach for caution. Signal orange needs a contrast check before use for text. Always include an explicit status label.
-- The current font stack requests Geist with a system fallback. No font binary is bundled. Review local font permissions and script support before adding assets. Use relative type sizes and check 200% zoom.
-- Reuse the starter's 12 px grouping gap, 20 px panel padding, 22 px panel radius and 52 px button minimum height. Introduce reusable tokens centrally when extending them. Keep one clear next action. Include visible Back, decline, help or reporting where appropriate.
+- M1 maintains [global tokens](../src/ui/base.css), the [shared screen kit](../src/ui/kit.tsx) and [icons](../src/ui/icons.tsx). Build screens from these before adding role styles. Use forest #0B3D2E for primary actions, ink #0F1A15, ground #F3F2EE, mint for positive states, amber or peach for caution. Signal orange needs a contrast check before use for text. Always include an explicit status label.
+- Geist and Geist Mono (OFL-1.1) are bundled from Fontsource with system fallbacks. Other scripts fall back to system fonts, so check script support before adding translations. Use relative type sizes and check 200% zoom.
+- Follow the V5 spacing: 20 px screen padding, 14 px grouping gap, 20 px card radius, 24 px banner radius and 54 px primary buttons. Rows must wrap, not widen the screen, at 200% text. Keep one clear next action. Include visible Back, decline, help or reporting where appropriate.
 - Use native controls, logical headings and focus order, visible focus, accessible names, status announcements and no color-only indicators. Label the affected item and recovery action. Preserve translated strings across role changes where supported.
 - Present kitchen choices privately. No public decline count, leaderboard for recipients or names of people receiving meals. Clearly mark simulations, estimates and pending states. Offer a neutral exit from every exception.
 - Compare a screenshot with the target board and add differences to the PR. Check hierarchy, wording, totals, timestamps, icons, hit areas, loading, empty, paused, unavailable and completed states.

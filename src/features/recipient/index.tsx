@@ -1,82 +1,32 @@
-import { useState, type ReactNode } from 'react'
 import type { RoleProps } from '../../domain/batch'
-import { summary } from '../../domain/selectors'
-import { Panel } from '../../ui/Panel'
-import { RecipientBackup } from './RecipientBackup'
-import { RecipientCapacity } from './RecipientCapacity'
-import { RecipientDeclined, RecipientOffer } from './RecipientOffer'
-import { RecipientSms } from './RecipientPostReceipt'
-import {
-  RecipientEmptyDeliveries,
-  RecipientNav,
-  RecipientProfile,
-  type RecipientTab,
-} from './RecipientProfile'
-import { RecipientReceipt } from './RecipientReceipt'
+import { useView } from '../../ui/nav'
+import { Guests, Profile, Shared, Sms } from './Account'
+import { Deliveries, Incoming, Mismatch, Problem, Receipt, Receive, Refused, Thanks } from './Delivery'
+import { Backup, Declined, Offer, Plan, Review, Take50, Waiting } from './Offer'
 
-// Expose the M3 R4 board through the shell's optional recipient SMS route.
-export { RecipientSms as SmsEntry } from './RecipientPostReceipt'
+export default function Recipient(props: RoleProps) {
+  const { batch: b } = props
+  const [view, go] = useView('recipient')
+  const p = { ...props, go }
+  const inTransit = b.phase === 'released' || b.phase === 'carrying'
 
-export default function Recipient({ batch: b, send }: RoleProps) {
-  const [tab, setTab] = useState<RecipientTab>('offers')
-  const [smsPreview, setSmsPreview] = useState(false)
-  const s = summary(b)
-
-  const selectTab = (next: RecipientTab) => {
-    setTab(next)
-    setSmsPreview(false)
+  if (view === 'sms') return <Sms />
+  if (view === 'profile') return <Profile />
+  if (view === 'guests') return <Guests {...p} />
+  if (view === 'shared') return <Shared {...p} />
+  if (b.phase === 'refused') return <Refused />
+  if (b.phase === 'received') return view === 'thanks' && !b.thanks ? <Thanks {...p} /> : <Receipt {...p} />
+  if (b.phase === 'carrying') {
+    if (view === 'receive') return <Receive {...p} />
+    if (view === 'problem') return <Problem {...p} />
+    if (view === 'mismatch') return <Mismatch {...p} />
   }
-
-  let body: ReactNode
-  if (tab === 'deliveries') {
-    body =
-      b.phase === 'received' || b.phase === 'refused' ? (
-        <RecipientReceipt batch={b} send={send} />
-      ) : (
-        <RecipientEmptyDeliveries batch={b} onBackToOffer={() => selectTab('offers')} />
-      )
-  } else if (tab === 'profile') {
-    body = smsPreview ? (
-      <>
-        <RecipientSms batch={b} send={send} />
-        <div style={{ maxWidth: 440, margin: '8px auto 0', padding: '0 14px' }}>
-          <button type="button" className="secondary" onClick={() => setSmsPreview(false)}>
-            Back to profile
-          </button>
-        </div>
-      </>
-    ) : (
-      <RecipientProfile batch={b} onOpenSms={() => setSmsPreview(true)} />
-    )
-  } else if (b.phase === 'offered') {
-    body = <RecipientOffer batch={b} send={send} />
-  } else if (b.phase === 'declined') {
-    body = <RecipientDeclined batch={b} />
-  } else if (
-    !b.paused &&
-    (b.transportRecovery || (b.phase === 'ready' && (!b.assigned || !b.windowFits)))
-  ) {
-    body = <RecipientBackup batch={b} send={send} />
-  } else if (!b.paused && (b.phase === 'review' || b.phase === 'ready' || b.phase === 'released')) {
-    body = <RecipientCapacity batch={b} send={send} />
-  } else if (!b.paused && (b.phase === 'carrying' || b.phase === 'received' || b.phase === 'refused')) {
-    body = <RecipientReceipt batch={b} send={send} />
-  } else {
-    body = (
-      <Panel title="Temple Community Kitchen">
-        {b.paused ? (
-          <p>The hotel paused the batch.</p>
-        ) : (
-          <p>Reserved {s.approved} items. Confirm receipt only after arrival.</p>
-        )}
-      </Panel>
-    )
-  }
-
-  return (
-    <>
-      {body}
-      <RecipientNav activeTab={tab} onSelect={selectTab} />
-    </>
-  )
+  if (inTransit) return <Incoming {...p} />
+  if (view === 'deliveries') return <Deliveries {...p} />
+  if (b.phase === 'declined') return <Declined />
+  if (b.transportRecovery === 'windowClosed' && b.phase !== 'ready') return <Declined closedEarly />
+  if (b.transportRecovery) return <Backup {...p} />
+  if (b.phase === 'offered') return view === 'plan' ? <Plan {...p} /> : <Offer {...p} />
+  if (b.phase === 'review') return view === 'take50' ? <Take50 {...p} /> : <Review {...p} />
+  return <Waiting {...p} />
 }

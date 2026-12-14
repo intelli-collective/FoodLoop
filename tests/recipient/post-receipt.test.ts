@@ -1,82 +1,53 @@
-import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, test } from 'vitest'
 import Recipient from '../../src/features/recipient'
-import { RecipientSms } from '../../src/features/recipient/RecipientPostReceipt'
-import { initialBatch } from '../../src/scenarios/initial'
+import { Guests, Shared, Sms } from '../../src/features/recipient/Account'
+import { Thanks } from '../../src/features/recipient/Delivery'
 import { carrying, send } from '../helpers'
+import { disabled, markup, noop, text } from '../screen'
 
-const receivedBatch = send(carrying, 'recipient', { type: 'receive', outcome: 'all' })
+const props = (batch: typeof carrying) => ({ batch, send: noop, go: noop })
+const received = send(carrying, 'recipient', { type: 'receive', outcome: 'all' })
 
-describe('Recipient optional thanks, SMS mode and guest notices (R3t, R4, R5, R5s)', () => {
-  it('does not show guest sharing or thanks before receipt', () => {
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: carrying, send: () => {} }))
-
-    expect(html).not.toContain('R3t · Send a short note?')
-    expect(html).not.toContain('R5 · Guest notice')
-    expect(html).not.toContain('R5s · Notice ready')
+describe('Recipient optional thanks, SMS mode and guest notices', () => {
+  test('offers no thanks or guest sharing before receipt', () => {
+    expect(text(createElement(Recipient, { batch: carrying, send: noop }))).not.toContain('thank-you')
+    const guests = markup(createElement(Guests, props(carrying)))
+    expect(disabled(guests, 'Print only')).toBe(true)
+    expect(disabled(guests, 'SMS 24 opted-in')).toBe(true)
+    expect(text(createElement(Shared, props(carrying)))).not.toContain('Notice ready')
   })
 
-  it('keeps thanks unset when not sent and records chosen note without sharing guest info', () => {
-    expect(receivedBatch.thanks).toBeUndefined()
-    const beforeHtml = renderToStaticMarkup(
-      createElement(Recipient, { batch: receivedBatch, send: () => {} }),
-    )
-    expect(beforeHtml).toContain('R3t · Send a short note?')
-    expect(beforeHtml).toContain('Skip · No message')
-
-    const thanked = send(receivedBatch, 'recipient', {
-      type: 'sendThanks',
-      choice: 'receivedSafely',
-    })
+  test('keeps thanks unset until sent and never pre-selects one', () => {
+    expect(received.thanks).toBeUndefined()
+    expect(text(createElement(Recipient, { batch: received, send: noop }))).toContain('Send a thank-you (optional)')
+    const choices = text(createElement(Thanks, props(received)))
+    expect(choices).toContain('Nothing is pre-selected')
+    expect(choices).toContain('Skip No message')
+    const thanked = send(received, 'recipient', { type: 'sendThanks', choice: 'receivedSafely' })
     expect(thanked.thanks).toBe('receivedSafely')
-    const afterHtml = renderToStaticMarkup(
-      createElement(Recipient, { batch: thanked, send: () => {} }),
-    )
-    expect(afterHtml).toContain('Thank you, received safely.')
-    expect(afterHtml).toContain('To Nuwan and Sanduni')
+    expect(text(createElement(Recipient, { batch: thanked, send: noop }))).toContain('Your thank-you was sent.')
   })
 
-  it('shows complete per-item allergens on R5 and renders only the chosen channel on R5s', () => {
-    const draftHtml = renderToStaticMarkup(
-      createElement(Recipient, { batch: receivedBatch, send: () => {} }),
-    )
-    expect(draftHtml).toContain('R5 · Guest notice (sample)')
-    expect(draftHtml).toContain('Pastries contain wheat, milk, egg')
-    expect(draftHtml).toContain('Rolls contain wheat, sesame')
+  test('lists per-item allergens and shows only the chosen channel', () => {
+    const draft = text(createElement(Guests, props(received)))
+    expect(draft).toContain('Pastries contain wheat, milk, egg')
+    expect(draft).toContain('Rolls contain wheat, sesame')
 
-    const printShared = send(receivedBatch, 'recipient', {
-      type: 'prepareGuestNotice',
-      channel: 'print',
-    })
-    const printHtml = renderToStaticMarkup(
-      createElement(Recipient, { batch: printShared, send: () => {} }),
-    )
-    expect(printHtml).toContain('R5s · Notice ready (simulated)')
-    expect(printHtml).toContain('A4 notice, large type')
-    expect(printHtml).toContain('No guest names or photos are stored')
-    expect(printHtml).not.toContain('24 opted-in numbers')
+    const print = text(createElement(Shared, props(send(received, 'recipient', { type: 'prepareGuestNotice', channel: 'print' }))))
+    expect(print).toContain('Notice ready (simulated)')
+    expect(print).toContain('A4 notice, large type')
+    expect(print).toContain('No guest names or photos are stored')
+    expect(print).not.toContain('24 opted-in numbers')
 
-    const smsShared = send(receivedBatch, 'recipient', {
-      type: 'prepareGuestNotice',
-      channel: 'sms',
-    })
-    const smsHtml = renderToStaticMarkup(
-      createElement(Recipient, { batch: smsShared, send: () => {} }),
-    )
-    expect(smsHtml).toContain('24 opted-in numbers · simulated, nothing was sent')
-    expect(smsHtml).not.toContain('A4 notice, large type')
+    const sms = text(createElement(Shared, props(send(received, 'recipient', { type: 'prepareGuestNotice', channel: 'sms' }))))
+    expect(sms).toContain('24 opted-in numbers · simulated, nothing was sent')
+    expect(sms).not.toContain('A4 notice, large type')
   })
 
-  it('renders R4 simulated SMS mode via RecipientSms with stage guard', () => {
-    const html = renderToStaticMarkup(
-      createElement(RecipientSms, { batch: initialBatch, send: () => {} }),
-    )
-    expect(html).toContain('R4 · SMS mode')
-    expect(html).toContain('Same decisions by text')
-    expect(html).toContain('1 · Plan')
-    expect(html).toContain('2 · Change')
-    expect(html).toContain('3 · Received')
-    expect(html).toContain('can never confirm receipt')
+  test('labels SMS mode as simulated and stage-guarded', () => {
+    const copy = text(createElement(Sms))
+    for (const part of ['Same decisions by text', 'Simulated; nothing is sent.', '1 · Plan', '2 · Change',
+      '3 · Received', 'can never confirm receipt']) expect(copy).toContain(part)
   })
 })

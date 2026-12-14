@@ -7,16 +7,29 @@
   --amber: #faf0da;
   --peach: #fae8db;
   --muted: #59635d;
-  font: 100%/1.5 Geist, system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  font: 100%/1.4 'Geist Variable', Inter, system-ui, sans-serif;
   color: var(--ink);
-  background: var(--ground);
+  background: #e4e2dc;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
 }
 * { box-sizing: border-box; }
-body, h1, h2, p { margin: 0; }
-button, a { font: inherit; font-weight: 650; cursor: pointer; }
-button { border: 0; padding: 12px; min-height: 52px; background: var(--forest); color: white; border-radius: 16px; }
-button.secondary { background: white; border: 1px solid #becdc4; color: var(--forest); }
-button:disabled { color: #45594b; background: #e9eee9; cursor: default; }
+body { margin: 0; background: #e4e2dc; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, a { font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+button { border: 0; background: none; padding: 0; }
+button:disabled { cursor: default; }
+a, button { transition: transform 150ms cubic-bezier(.2, .8, .2, 1), filter 150ms ease-out; }
+a:hover, button:not(:disabled):hover { filter: brightness(.97); }
+a:active, button:not(:disabled):active { transform: scale(.98); }
 :focus-visible { outline: 3px solid #a8450f; outline-offset: 2px; }
-.panel { display: grid; gap: 12px; padding: 20px; border-radius: 22px; background: white; }
-.panel h2 { font-size: 1.25rem; }
+[tabindex='-1']:focus { outline: none; }
+::selection { background: var(--mint); color: var(--forest); }
+@media (prefers-reduced-motion: reduce) {
+  a, button { transition: none; }
+  a:active, button:not(:disabled):active { transform: none; }
+}
+body { overflow-wrap: break-word; }

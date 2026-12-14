@@ -1,10 +1,10 @@
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { canRelease, canSubmitCount } from '../../src/domain/selectors'
 import Donor from '../../src/features/donor'
 import { plannedBatch, simulatedCount } from '../../src/scenarios/planning'
 import { send } from '../helpers'
+import { text } from '../screen'
 
 function countedBatch() {
   const offered = send(plannedBatch, 'donor', { type: 'listOffer', candidateId: 'temple' })
@@ -15,7 +15,7 @@ function countedBatch() {
 
 test('Donor renders D2 Final count with 30 pastries, 24 rolls and 54 items', () => {
   const b = countedBatch()
-  const html = renderToStaticMarkup(createElement(Donor, { batch: b, send: () => {} }))
+  const html = text(createElement(Donor, { batch: b, send: () => {} }))
   expect(html).toContain('What’s left tonight?')
   expect(html).toContain('Pastries')
   expect(html).toContain('30')
@@ -37,7 +37,7 @@ test('unknown declaration stays on hold and blocks submission through pause and 
   expect(canRelease(resumed)).toBe(false)
   expect(send(resumed, 'donor', { type: 'submitCount' })).toBe(resumed)
 
-  const html = renderToStaticMarkup(createElement(Donor, { batch: resumed, send: () => {} }))
+  const html = text(createElement(Donor, { batch: resumed, send: () => {} }))
   expect(html).toContain('On hold')
   expect(html).toContain('Review missing declaration')
 })
@@ -48,9 +48,9 @@ test('verifying both recipes allows submitCount into review', () => {
   const both = send(p, 'donor', { type: 'declare', item: 'rolls', status: 'verified' })
 
   expect(canSubmitCount(both)).toBe(true)
-  const html = renderToStaticMarkup(createElement(Donor, { batch: both, send: () => {} }))
-  expect(html).toContain('2 of 2 verified')
-  expect(html).toContain('Review ready count')
+  const html = text(createElement(Donor, { batch: both, send: () => {} }))
+  expect(html).toContain('2 of 2')
+  expect(html).toContain('Send final count for review')
 
   const review = send(both, 'donor', { type: 'submitCount' })
   expect(review.phase).toBe('review')

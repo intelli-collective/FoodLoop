@@ -1,50 +1,32 @@
-import { describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, test, vi } from 'vitest'
 import Recipient from '../../src/features/recipient'
-import {
-  RecipientEmptyDeliveries,
-  RecipientNav,
-  RecipientProfile,
-} from '../../src/features/recipient/RecipientProfile'
+import { Profile } from '../../src/features/recipient/Account'
+import { Deliveries } from '../../src/features/recipient/Delivery'
 import { initialBatch } from '../../src/scenarios/initial'
 import { ready } from '../helpers'
+import { markup, noop, text } from '../screen'
 
-describe('Recipient empty deliveries, profile and bottom navigation (R6, R7)', () => {
-  it('renders Offers, Deliveries, and Profile navigation in Recipient', () => {
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: initialBatch, send: () => {} }))
-
-    expect(html).toContain('Offers')
-    expect(html).toContain('Deliveries')
-    expect(html).toContain('Profile')
+describe('Recipient empty deliveries, profile and bottom navigation', () => {
+  test('renders Offers, Deliveries and Profile navigation', () => {
+    const copy = text(createElement(Recipient, { batch: initialBatch, send: noop }))
+    for (const label of ['Offers', 'Deliveries', 'Profile']) expect(copy).toContain(label)
   })
 
-  it('renders R6 empty deliveries state with reserved status and back to offer action', () => {
-    const html = renderToStaticMarkup(
-      createElement(RecipientEmptyDeliveries, { batch: ready, onBackToOffer: () => {} }),
-    )
-
-    expect(html).toContain('R6 · Empty')
-    expect(html).toContain('No deliveries yet')
-    expect(html).toContain('Batch #214 is reserved, not released.')
-    expect(html).toContain('Back to the offer')
+  test('shows empty deliveries with the way back to the offer', () => {
+    const copy = text(createElement(Deliveries, { batch: ready, send: noop, go: noop }))
+    expect(copy).toContain('No deliveries yet')
+    expect(copy).toContain('Batch #214 is not released yet.')
+    expect(copy).toContain('Back to the offer')
   })
 
-  it('renders R7 profile with provisional 25-roll vs 20-roll explanation and never calls send', () => {
-    const sendSpy = vi.fn()
-    const profileHtml = renderToStaticMarkup(
-      createElement(RecipientProfile, { batch: ready, onOpenSms: () => {} }),
-    )
-    const navHtml = renderToStaticMarkup(
-      createElement(RecipientNav, { activeTab: 'profile', onSelect: () => {} }),
-    )
-
-    expect(profileHtml).toContain('R7 · Verified recipient')
-    expect(profileHtml).toContain('Temple Community Kitchen')
-    expect(profileHtml).toContain('provisional 25-roll capacity')
-    expect(profileHtml).toContain('20-roll choice')
-    expect(profileHtml).toContain('Default backup')
-    expect(navHtml).toContain('aria-current="page"')
-    expect(sendSpy).not.toHaveBeenCalled()
+  test('renders the sample profile with its active tab and no actions', () => {
+    const send = vi.fn()
+    const html = markup(createElement(Profile))
+    for (const part of ['Temple Community Kitchen', 'Verified recipient', '20 rolls', 'Default backup', 'Sample settings']) {
+      expect(html).toContain(part)
+    }
+    expect(html).toContain('aria-current="page"')
+    expect(send).not.toHaveBeenCalled()
   })
 })

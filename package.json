@@ -15,7 +15,7 @@
     "check:docs": "node scripts/check-docs.mjs",
     "check": "npm run check:docs && npm test && npm run build"
   },
-  "dependencies": {"react":"^19.2.0","react-dom":"^19.2.0"},
+  "dependencies": {"@fontsource-variable/geist":"^5.3.1","@fontsource-variable/geist-mono":"^5.3.1","react":"^19.2.0","react-dom":"^19.2.0"},
   "devDependencies": {
     "@playwright/test":"^1.57.0",
     "@types/node":"^24.0.0",

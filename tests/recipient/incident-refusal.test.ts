@@ -1,45 +1,38 @@
-import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { summary } from '../../src/domain/selectors'
+import { describe, expect, test } from 'vitest'
 import Recipient from '../../src/features/recipient'
+import { Problem, Receive } from '../../src/features/recipient/Delivery'
+import { summary } from '../../src/domain/selectors'
 import { carrying, send } from '../helpers'
+import { noop, text } from '../screen'
 
-describe('Recipient incident reporting, damaged bag and refusal (R3c, R3d, R3z)', () => {
-  it('exposes problem reporting and refusal actions on R3 carrying screen', () => {
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: carrying, send: () => {} }))
+const view = (batch: typeof carrying) => text(createElement(Recipient, { batch, send: noop }))
 
-    expect(html).toContain('Bag 2 damaged · set aside 20 rolls')
-    expect(html).toContain('Problem or refuse')
+describe('Recipient incident reporting, damaged bag and refusal', () => {
+  test('exposes problem reporting and refusal when the delivery arrives', () => {
+    const props = { batch: carrying, send: noop, go: noop }
+    expect(text(createElement(Receive, props))).toContain('Problem or refuse')
+    const copy = text(createElement(Problem, props))
+    expect(copy).toContain('Set the 20 rolls aside · accept bag 1')
+    expect(copy).toContain('Refuse the whole delivery')
   })
 
-  it('renders R3d incident receipt with 30 accepted and 20 disputed on reduced damaged branch', () => {
+  test('a damaged bag records 30 accepted and 20 disputed', () => {
     const damaged = send(carrying, 'recipient', { type: 'receive', outcome: 'damagedRolls' })
-    const s = summary(damaged)
-
-    expect(s.received).toBe(30)
-    expect(s.unresolved).toBe(20)
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: damaged, send: () => {} }))
-    expect(html).toContain('R3d · Incident receipt')
-    expect(html).toContain('Incident #214-1 · 30 accepted, 20 disputed')
-    expect(html).toContain('Nuwan (donor) decides collection or disposal')
-    expect(html).not.toContain('service pending')
+    expect(summary(damaged)).toMatchObject({ received: 30, unresolved: 20 })
+    const copy = view(damaged)
+    expect(copy).toContain('Incident #214-1 · 30 accepted, 20 disputed')
+    expect(copy).toContain('Nuwan (donor) decides collection or disposal')
+    expect(copy).not.toContain('service pending')
   })
 
-  it('renders R3z delivery refused with 0 accepted and 50 unresolved without clean success', () => {
+  test('a refusal records nothing accepted and no clean success', () => {
     const refused = send(carrying, 'recipient', { type: 'refuseDelivery' })
-    const s = summary(refused)
-
     expect(refused.phase).toBe('refused')
-    expect(s.received).toBe(0)
-    expect(s.unresolved).toBe(50)
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: refused, send: () => {} }))
-    expect(html).toContain('R3z · Refused')
-    expect(html).toContain('Delivery refused')
-    expect(html).toContain('0 accepted · 50 unresolved')
-    expect(html).toContain('Bags stay sealed with Sanduni at the side door')
-    expect(html).not.toContain('service pending')
+    expect(summary(refused)).toMatchObject({ received: 0, unresolved: 50 })
+    const copy = view(refused)
+    expect(copy).toContain('Delivery refused · 0 accepted')
+    expect(copy).toContain('Bags stay sealed with Sanduni at the side door')
+    expect(copy).not.toContain('service pending')
   })
 })

@@ -1,8 +1,8 @@
 # FoodLoop
 
-**Intelli Coders · NEXUS 2026 UI/UX · Round 2 team starter**
+**Intelli Coders · NEXUS 2026 UI/UX · Round 2**
 
-A mobile-first React prototype for coordinating bakery donations between a hotel, a community kitchen and a volunteer. This repo starts with one working handover so four contributors can build and test their own parts immediately.
+A mobile web app prototype for coordinating bakery donations between a hotel, a community kitchen and a volunteer, built screen for screen from the V5 design.
 
 ## Run locally
 
@@ -13,15 +13,16 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. No API keys or account setup required. Start at `/#/recipient`, `/#/donor` or `/#/volunteer`. Use the role tabs in **one browser tab**. Opening separate tabs does not simulate real users.
+Open the URL Vite prints. No API keys or account setup required. Choose **Get started** and a role. Use **one browser tab**; the dark **DEMO** buttons stand in for the other people.
 
-1. In Recipient choose 20 rolls. The count changes from 54 available to 50 approved.
-2. Visit Volunteer and check that Sanduni must wait.
-3. Visit Donor and release 50. Switch to Volunteer, simulate both scans and confirm pickup.
-4. In Recipient choose One roll missing. In Donor, verify 49 received and one unresolved. Reload and check again.
-5. Reset demo, then try a clean receipt, damaged bag, full 54 or decline.
+1. Donor sends the estimate. Recipient reserves. Volunteer holds the run.
+2. Donor counts, records both declarations and sends the count. Recipient takes 20 rolls.
+3. Donor releases 50. Volunteer scans both bags and confirms pickup.
+4. Recipient reports one missing roll. Donor shows 49 received and one unresolved.
 
-**Current scope.** The sandbox starts with a verified count and held volunteer. It uses local, fictional data. Final V5 screens, pre-count planning, role-aware match and declaration screens, alternative transport, localization, live integrations and submission deployment are still open. See [the status and acceptance list](docs/QA.md).
+The reviewer guide at `/#/guide` opens each exception directly. **Start tonight over** on the role screen resets the sample.
+
+**Current scope.** Local, fictional data in one browser tab. No backend, accounts, live messages, calls or localisation. Geist and Geist Mono are bundled from Fontsource, so no font service is called. See [the acceptance list](docs/QA.md).
 
 ## Pick a workstream
 
@@ -46,7 +47,7 @@ All four members start from the same baseline. Keep the archive and internal doc
 | `npm run check` | Verify docs and design checksum, run unit tests, type-check and build |
 | `npm test -- tests/donor` | Run one owner's tests, substituting recipient or volunteer |
 | `npx playwright install chromium` | Install a browser once. On Linux runners use `npx playwright install --with-deps chromium` |
-| `npm run test:e2e` | Start an isolated dev server on port 4173 and run Chromium tests |
+| `npm run test:e2e` | Start an isolated dev server on port 4173 and run Chromium tests. Set `FOODLOOP_TEST_PORT` if the port is busy |
 | `npm run preview` | Preview a built site locally. Stop preview before running browser tests |
 | `python3 scripts/design.py R2` | Optionally inspect one V5 board without unpacking the archive |
 | `python3 scripts/design.py --extract` | Optionally extract the verified reference into ignored `.reference/v5/` |

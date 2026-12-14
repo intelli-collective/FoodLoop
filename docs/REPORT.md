@@ -46,7 +46,7 @@ Hotels frequently finish evening service with edible bakery surplus whose exact 
   - `P0-2`: `missingRoll` outcome persists `49` accepted, `1` unresolved, `4` retained, `≈ 44` meal equivalents, and `3.92 kg` across all roles.
   - `P0-3`: Pre-receipt History (`D5`) and Impact (`D4`) never reveal future outcomes or unsolicited thanks.
 - **Automated Checks:** `npm run check` (`check:docs` across docs & 62 V5 board mappings, Vitest unit suites, `tsc --noEmit`, `vite build`) and Playwright E2E (`e2e/` across 320, 360, 390 px, keyboard navigation, and 200% text scaling) pass on the candidate.
-- **Limitations:** Pre-count shell routing still uses `PlanningStep` fallback in `App.tsx` for some phases; human participant sessions ([SESSION.md](qa/SESSION.md)) remain to be conducted on a physical phone.
+- **Limitations:** Human participant sessions ([SESSION.md](qa/SESSION.md)) remain to be conducted on a physical phone.
 
 ---
 

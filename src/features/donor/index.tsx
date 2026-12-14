@@ -1,20 +1,47 @@
 import type { RoleProps } from '../../domain/batch'
-import { Panel } from '../../ui/Panel'
-import { DonorCount } from './DonorCount'
-import { DonorImpact } from './DonorImpact'
-import { DonorRelease } from './DonorRelease'
-import { DonorTonight } from './DonorTonight'
+import { useView } from '../../ui/nav'
+import { History, Impact, Profile, Record } from './Account'
+import { Closed, Count, Declarations, FindingVolunteer, BackupPending, OnHold, Paused, Release, Released, Verified } from './Handover'
+import { Forecast, Match, NoSurplus, Review, ReviewRequested, Tonight } from './Planning'
 
-export default function Donor({ batch: b, send }: RoleProps) {
-  if (b.phase === 'estimate') return <DonorTonight batch={b} send={send} />
-  if (b.phase === 'reserved' || b.phase === 'count') {
-    return <DonorCount batch={b} send={send} />
+export default function Donor(props: RoleProps) {
+  const { batch: b } = props
+  const [view, go] = useView('donor')
+  const p = { ...props, go }
+
+  if (view === 'history') return <History {...p} />
+  if (view === 'impact') return <Impact {...p} />
+  if (view === 'profile') return <Profile />
+  if (view === 'record') return <Record {...p} />
+  const unheld = !b.assignmentId && !b.assigned && ['reserved', 'count', 'review', 'ready'].includes(b.phase)
+  if (view === 'volunteer' && (b.transportRecovery || unheld)) return <FindingVolunteer {...p} />
+  if (view === 'expired' && (b.transportRecovery || unheld)) return <BackupPending {...p} />
+  if (b.paused) return <Paused {...p} />
+  if (view === 'forecast') return <Forecast {...p} />
+  if (view === 'match') return <Match {...p} />
+  if (b.phase === 'estimate') {
+    if (view === 'no-surplus') return <NoSurplus />
+    if (view === 'review') return <Review />
+    if (view === 'review-requested') return <ReviewRequested />
   }
-  if (b.phase === 'review' || b.phase === 'ready' || b.phase === 'released' || b.phase === 'carrying') {
-    return <DonorRelease batch={b} send={send} />
+
+  if (b.phase === 'received') return <Record {...p} />
+  if (b.phase === 'declined' || b.phase === 'refused') return <Closed {...p} />
+  if (b.transportRecovery === 'backupPending' || b.transportRecovery === 'backupFailed') return <BackupPending {...p} />
+  if (b.transportRecovery === 'windowClosed') return <Closed {...p} />
+  if (b.transportRecovery === 'withdrawn' && view !== 'tonight') {
+    return view === 'expired' ? <BackupPending {...p} /> : <FindingVolunteer {...p} />
   }
-  if (b.phase === 'received') return <DonorImpact batch={b} send={send} />
-  return <Panel title="Harbourline Hotel">
-    {b.phase === 'declined' && <p>Keep all items at the hotel. No delivery.</p>}
-  </Panel>
+
+  if (b.phase === 'count') {
+    if (view === 'declare-pastries' || view === 'declare-rolls') return <Declarations {...p} item={view === 'declare-rolls' ? 'rolls' : 'pastries'} />
+    if (b.declarations?.rolls === 'unknown' && view !== 'count') return <OnHold {...p} />
+    if (b.declarations?.pastries === 'verified' && b.declarations.rolls === 'verified') return <Verified {...p} />
+    return <Count {...p} />
+  }
+  if (b.phase === 'reserved' && b.assignmentId && view === 'count') return <Count {...p} />
+  if (b.phase === 'review') return <Verified {...p} />
+  if (b.phase === 'ready') return <Release {...p} />
+  if (b.phase === 'released' || b.phase === 'carrying') return <Released {...p} />
+  return <Tonight {...p} />
 }

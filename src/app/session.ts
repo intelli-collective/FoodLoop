@@ -6,9 +6,11 @@ import { plannedBatch } from '../scenarios/planning'
 export const storageKey = 'foodloop:v1:214'
 type Scenario = 'seeded' | 'guided' | 'unassisted'
 export type Session = { scenario: Scenario; batch: Batch; actions: Action[] }
-type SessionAction = Action | 'reset' | { start: Exclude<Scenario, 'seeded'> }
+export type ScenarioStep = readonly [Action['actor'], Action['command']]
+type SessionAction = Action | 'reset' | { start: Exclude<Scenario, 'seeded'> } |
+  { load: readonly ScenarioStep[]; scenario: Exclude<Scenario, 'seeded'> }
 
-function createSession(scenario: Scenario): Session {
+export function createSession(scenario: Scenario): Session {
   return { scenario, batch: scenario === 'seeded' ? initialBatch : plannedBatch, actions: [] }
 }
 
@@ -16,6 +18,10 @@ export const emptySession = createSession('seeded')
 
 export function reduceSession(s: Session, action: SessionAction): Session {
   if (action === 'reset') return createSession(s.scenario)
+  // Guide links replay legal commands from the start, so every guard still applies.
+  if ('load' in action) return action.load.reduce(
+    (next, [actor, command]) => reduceSession(next, { actor, command, revision: next.batch.revision }),
+    createSession(action.scenario))
   if ('start' in action) return s.scenario === 'seeded'
     ? createSession(action.start) : { ...s, scenario: action.start }
   const batch = transition(s.batch, action)
