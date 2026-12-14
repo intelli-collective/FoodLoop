@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import routeArtwork from '../assets/shared/v5-welcome-route.svg'
+import accountPhoto from '../assets/shared/account.jpg'
+import introPhoto from '../assets/shared/intro.jpg'
 import type { Role } from '../domain/batch'
 import { Icon, type IconName } from '../ui/icons'
 import { scenarios, type ScenarioKey } from './guide'
@@ -21,28 +22,15 @@ const roleCards = [
 
 const roleIcons: Record<Role, IconName> = { donor: 'pot', volunteer: 'bike', recipient: 'heart' }
 
-function WelcomeArtwork() {
-  return <div className={styles.artwork} role="img"
-    aria-label="Example donation route from a donor, through a volunteer, to Temple Community Kitchen.">
-    <img src={routeArtwork} alt="" width={390} height={380} />
-    <div className={styles.artworkOverlay} aria-hidden="true">
-      {roleCards.map(({ role }) => <div key={role} className={styles.artworkRole} data-role={role}>
-        <span className={styles.roleIcon} data-role={role}><Icon name={roleIcons[role]} size={30} /></span>
-        <span>{roleNames[role]}</span>
-      </div>)}
-      <div className={styles.exampleItems}>
-        <svg width="30" height="30" viewBox="0 0 64 64">
-          <path d="M8 40c2-14 12-24 24-24s22 10 24 24c-4 2-8 1-10-2-2 4-6 6-14 6s-12-2-14-6c-2 3-6 4-10 2z" fill="#F2B44E" />
-          <path d="M20 20c3 6 4 14 2 22M32 16v28M44 20c-3 6-4 14-2 22" stroke="#C9822A" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-          <path d="M12 38c3 1 6 0 8-2" stroke="#FFE3A6" strokeWidth="2" fill="none" strokeLinecap="round" />
-        </svg>
-        <div><b>50 items</b><span>example only</span></div>
-      </div>
-      <div className={styles.exampleReceipt}>
-        <span className={styles.checkIcon}><Icon name="check" size={16} /></span>
-        <div><b>Example receipt</b><span>Temple Community Kitchen</span></div>
-      </div>
-    </div>
+/** The photo behind the header, cut by a wave into the green page. */
+function Photo({ welcome }: { welcome: boolean }) {
+  return <div className={styles.photo}>
+    <img src={welcome ? introPhoto : accountPhoto}
+      alt={welcome ? 'A hotel cook hands a FoodLoop box to a volunteer with a delivery backpack.' : 'A FoodLoop box full of fresh croissants.'} />
+    <svg viewBox="0 0 390 56" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 14C50-4 92 10 140 30s110 26 160 4 70-22 90-18v41H0z" fill="var(--forest)" />
+      <path d="M0 14C50-4 92 10 140 30s110 26 160 4 70-22 90-18" fill="none" stroke="#5f9a80" strokeWidth="1.2" />
+    </svg>
   </div>
 }
 
@@ -98,6 +86,7 @@ type Props = {
 
 export function StartScreen({ route, onStartOver, onStart, onPlay, onUnassisted, onScenario, storageWarning }: Props) {
   return <div className={styles.screen} data-screen={route}>
+    {(route === 'welcome' || route === 'login' || route === 'signup') && <Photo key={route} welcome={route === 'welcome'} />}
     <header className={styles.header}>
       <a className={styles.brand} href="#/">
         <span className={styles.brandIcon}><Icon name="route" /></span>
@@ -110,19 +99,20 @@ export function StartScreen({ route, onStartOver, onStart, onPlay, onUnassisted,
     </header>
 
     {route === 'welcome' && <main className={styles.welcome}>
-      <WelcomeArtwork />
       <div className={styles.welcomeCopy}>
         <p className={styles.location}>Colombo · every night</p>
         <h1 id="screen-title" tabIndex={-1}>Good food<br />shouldn’t go to waste.</h1>
         <p>Donors, volunteers and recipients share one plan every night.</p>
       </div>
       <div className={styles.welcomeActions}>
-        <a className={styles.primary} href="#/roles" onClick={onStart}>Try it yourself</a>
+        <a className={styles.primary} href="#/roles" onClick={onStart}>Try it yourself
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
+        </a>
         <div className={styles.accountLinks}>
           <a href="#/login">Log in</a>
           <a href="#/signup">Sign up</a>
+          <a href="#/guide">See the guided demo</a>
         </div>
-        <a className={styles.lightLink} href="#/guide">See the guided demo <Icon name="chevronRight" size={14} /></a>
       </div>
       {storageWarning}
     </main>}
