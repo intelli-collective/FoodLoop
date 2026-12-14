@@ -147,7 +147,7 @@
 .lightLink { justify-self: center; color: #cfe6da; text-align: center; padding: 0 8px; }
 .screen[data-screen="welcome"] :focus-visible, .journey :focus-visible { outline-color: #ffb17f; }
 
-.content { display: grid; gap: 14px; padding: 14px 20px 16px; }
+.content { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: 14px; padding: 14px 20px 16px; }
 .intro h1 {
   font-size: 1.625rem;
   font-weight: 600;
