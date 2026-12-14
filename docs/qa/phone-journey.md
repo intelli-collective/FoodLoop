@@ -1,6 +1,6 @@
 # Integrated phone journey
 
-Production-preview candidate `1010dd2bad936899083ea20063091cceaf99ea04`. Chromium emulated a 390 × 844 phone viewport with touch input. The shared role flow was used. This is browser emulation, not a physical-phone result.
+Production-preview candidate `fd3a69a5979cbb26ca216b7ab77ad92205469745`. Chromium emulated a 390 × 844 phone viewport with touch input. The shared role flow was used. This is browser emulation, not a physical-phone result.
 
 | Check | Result |
 |---|---|
@@ -12,7 +12,7 @@ Production-preview candidate `1010dd2bad936899083ea20063091cceaf99ea04`. Chromiu
 | Mission progress | 5/8 before pickup and 6/8 after confirmed receipt, including reload and role switching |
 | Layout | No horizontal clipping at count, release, scan and final donor status |
 
-`npm run check` passed docs validation, 67 unit tests, type checking and production build. All 18 Chromium tests passed against the production preview. Physical-phone testing, participant testing and verification of the final role screens remain open in #16.
+`npm run check` passed docs validation, 84 unit tests, type checking and production build. All 19 Chromium tests passed against the production preview. Physical-phone testing and participant testing remain open in #16.
 
 ## Physical-phone run sheet
 
