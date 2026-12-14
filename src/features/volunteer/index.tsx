@@ -2,6 +2,12 @@ import { useState, type ReactNode } from 'react'
 import type { RoleProps } from '../../domain/batch'
 import { summary } from '../../domain/selectors'
 import { Panel } from '../../ui/Panel'
+import {
+  VolunteerCrew,
+  VolunteerNav,
+  VolunteerProfile,
+  type VolunteerTab,
+} from './VolunteerCrewProfile'
 import { VolunteerPickup } from './VolunteerPickup'
 import { VolunteerCancelled, VolunteerOffline } from './VolunteerRecovery'
 import { VolunteerRewards } from './VolunteerRewards'
@@ -10,7 +16,7 @@ import { VolunteerRouteWait } from './VolunteerRouteWait'
 const WAIT_PHASES = new Set(['estimate', 'offered', 'reserved', 'count', 'review', 'ready'])
 
 export default function Volunteer({ batch: b, send }: RoleProps) {
-  const [rewardsTab, setRewardsTab] = useState(false)
+  const [tab, setTab] = useState<VolunteerTab>('runs')
   const s = summary(b)
 
   const isCancelled =
@@ -21,8 +27,12 @@ export default function Volunteer({ batch: b, send }: RoleProps) {
     b.transportRecovery === 'backupFailed'
 
   let body: ReactNode
-  if (rewardsTab || b.phase === 'received') {
+  if (tab === 'crew') {
+    body = <VolunteerCrew batch={b} />
+  } else if (tab === 'rewards' || b.phase === 'received') {
     body = <VolunteerRewards batch={b} />
+  } else if (tab === 'profile') {
+    body = <VolunteerProfile batch={b} />
   } else if (b.volunteerOffline) {
     body = <VolunteerOffline batch={b} send={send} />
   } else if (isCancelled) {
@@ -42,17 +52,7 @@ export default function Volunteer({ batch: b, send }: RoleProps) {
   return (
     <>
       {body}
-      {b.phase !== 'received' && (
-        <div style={{ maxWidth: 440, margin: '8px auto 0', padding: '0 14px' }}>
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => setRewardsTab(prev => !prev)}
-          >
-            {rewardsTab ? 'Back to current run' : 'View rewards & rules'}
-          </button>
-        </div>
-      )}
+      <VolunteerNav activeTab={tab} onSelect={setTab} />
     </>
   )
 }
