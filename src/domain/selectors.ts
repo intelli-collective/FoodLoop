@@ -2,9 +2,23 @@ import type { Batch, Quantity } from './batch'
 
 export const total = (q: Quantity | null) => q ? q.pastries + q.rolls : 0
 
+export function isValidCount(counted: Quantity): boolean {
+  return Number.isSafeInteger(counted.pastries) && counted.pastries >= 0 &&
+    Number.isSafeInteger(counted.rolls) && counted.rolls >= 1 &&
+    Number.isSafeInteger(total(counted))
+}
+
 export function canSubmitCount(b: Batch): boolean {
-  return b.phase === 'count' && !b.paused &&
+  return b.phase === 'count' && !b.paused && !!b.assignmentId &&
     b.declarations?.pastries === 'verified' && b.declarations.rolls === 'verified'
+}
+
+export function canApprove(b: Batch, rolls: number): boolean {
+  if (b.phase !== 'review' || b.paused || !b.verified ||
+      !Number.isSafeInteger(rolls) || rolls < 1 || rolls > b.counted.rolls) return false
+  if (!b.planning) return true
+  const kitchen = b.planning.candidates.find(candidate => candidate.id === b.candidateId)
+  return !!kitchen && b.counted.pastries + rolls <= kitchen.capacity
 }
 
 export function canRelease(b: Batch): boolean {

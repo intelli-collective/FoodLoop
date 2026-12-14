@@ -34,10 +34,10 @@ export type Command =
   | { type: 'listOffer'; candidateId: string }
   | { type: 'reserve'; offerId: string }
   | { type: 'holdRoute'; offerId: string }
-  | { type: 'confirmCount'; counted: Quantity }
+  | { type: 'confirmCount' | 'reviseCount'; counted: Quantity }
   | { type: 'declare'; item: keyof Quantity; status: 'verified' | 'unknown' }
   | { type: 'submitCount' }
-  | { type: 'approve'; rolls: 20 | 24 }
+  | { type: 'approve'; rolls: number }
   | { type: 'decline' }
   | { type: 'pause' | 'resume' | 'release' | 'pickup' }
   | { type: 'scan'; id: BagId }

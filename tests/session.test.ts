@@ -64,5 +64,45 @@ test('planning replays deliberate actions and blocks review with unresolved decl
   expect(canRelease({ ...session.batch, loadRevision: 1 })).toBe(false)
   expect(canRelease(session.batch)).toBe(true)
   expect(restore(serialize(session))).toEqual(session)
+
+  const originalApproval = session
+  send('donor', { type: 'reviseCount', counted: simulatedCount })
+  send('donor', { type: 'reviseCount', counted: { pastries: -1, rolls: 26 } })
+  expect(session).toBe(originalApproval)
+  send('donor', { type: 'pause' })
+  send('donor', { type: 'reviseCount', counted: { pastries: 30, rolls: 26 } })
+  expect(session.batch.phase).toBe('ready')
+  send('donor', { type: 'resume' })
+  send('donor', { type: 'reviseCount', counted: { pastries: 30, rolls: 26 } })
+  expect(session.batch).toMatchObject({
+    phase: 'count', revision: 3, approved: null, verified: false, assigned: false,
+    declarations: { pastries: 'pending', rolls: 'pending' },
+  })
+  expect(session.batch.assignmentId).toBeUndefined()
+  expect(session.batch.loadRevision).toBeUndefined()
+  expect(reduceSession(session, {
+    actor: 'volunteer', revision: 2, command: { type: 'holdRoute', offerId: '214-temple' },
+  })).toBe(session)
+  send('donor', { type: 'release' })
+  send('donor', { type: 'declare', item: 'pastries', status: 'verified' })
+  send('donor', { type: 'declare', item: 'rolls', status: 'verified' })
+  send('donor', { type: 'submitCount' })
+  expect(session.batch.phase).toBe('count')
+  send('volunteer', { type: 'holdRoute', offerId: '214-temple' })
+  send('donor', { type: 'submitCount' })
+  const revisedReview = session
+  send('recipient', { type: 'approve', rolls: 26 })
+  send('recipient', { type: 'approve', rolls: 20.5 })
+  expect(session).toBe(revisedReview)
+  send('recipient', { type: 'approve', rolls: 21 })
+  expect(session.batch).toMatchObject({
+    phase: 'ready', assignmentId: '214-run-3', loadRevision: 4,
+    approved: { pastries: 30, rolls: 21 },
+  })
+  expect(reduceSession(session, {
+    actor: 'donor', revision: 2, command: { type: 'release' },
+  })).toBe(session)
+  expect(canRelease(session.batch)).toBe(true)
+  expect(restore(serialize(session))).toEqual(session)
   expect(reduceSession(session, 'reset').batch.phase).toBe('estimate')
 })

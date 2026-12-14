@@ -1,6 +1,6 @@
 import type { Action, Batch } from './batch'
 import { summarizePlanning } from './planning'
-import { canPickup, canRelease, canSubmitCount } from './selectors'
+import { canApprove, canPickup, canRelease, canSubmitCount, isValidCount } from './selectors'
 
 // Invalid, duplicate, out-of-order or stale commands return the original object.
 export function transition(b: Batch, { actor, revision, command: c }: Action): Batch {
@@ -16,15 +16,22 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
       return actor === 'recipient' && b.phase === 'offered' && b.offerId && c.offerId === b.offerId
         ? { ...b, phase: 'reserved' } : b
     case 'holdRoute':
-      return actor === 'volunteer' && b.phase === 'reserved' && !b.assignmentId &&
+      return actor === 'volunteer' && (b.phase === 'reserved' || b.phase === 'count') && !b.assignmentId &&
         b.offerId && c.offerId === b.offerId
-        ? { ...b, assignmentId: `${b.id}-run-1` } : b
+        ? { ...b, assignmentId: `${b.id}-run-${b.revision}` } : b
     case 'confirmCount':
       if (actor !== 'donor' || b.phase !== 'reserved' || !b.assignmentId || !c.counted ||
-          !Number.isSafeInteger(c.counted.pastries) || c.counted.pastries < 0 ||
-          !Number.isSafeInteger(c.counted.rolls) || c.counted.rolls < 24 ||
-          !Number.isSafeInteger(c.counted.pastries + c.counted.rolls)) return b
+          !isValidCount(c.counted)) return b
       return { ...b, phase: 'count', counted: { pastries: c.counted.pastries, rolls: c.counted.rolls },
+        declarations: { pastries: 'pending', rolls: 'pending' } }
+    case 'reviseCount':
+      if (actor !== 'donor' || !b.planning ||
+          (b.phase !== 'count' && b.phase !== 'review' && b.phase !== 'ready') ||
+          !c.counted || !isValidCount(c.counted) ||
+          (c.counted.pastries === b.counted.pastries && c.counted.rolls === b.counted.rolls)) return b
+      return { ...b, phase: 'count', revision: b.revision + 1,
+        counted: { pastries: c.counted.pastries, rolls: c.counted.rolls },
+        approved: null, verified: false, assigned: false, assignmentId: undefined, loadRevision: undefined,
         declarations: { pastries: 'pending', rolls: 'pending' } }
     case 'declare':
       if (actor !== 'donor' || b.phase !== 'count' || !b.declarations ||
@@ -46,8 +53,7 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
       return { ...b, phase: 'declined',
         ...(b.planning && { assignmentId: undefined, assigned: false }) }
     case 'approve':
-      if (actor !== 'recipient' || b.phase !== 'review' || !b.verified ||
-          ![20, 24].includes(c.rolls) || c.rolls > b.counted.rolls) return b
+      if (actor !== 'recipient' || !canApprove(b, c.rolls)) return b
       return { ...b, revision: b.revision + 1, phase: 'ready',
         ...(b.planning && { assigned: !!b.assignmentId,
           loadRevision: b.assignmentId ? b.revision + 1 : undefined }),
