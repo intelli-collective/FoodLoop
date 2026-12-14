@@ -1,8 +1,11 @@
 import type { RoleProps } from '../../domain/batch'
 import { summary } from '../../domain/selectors'
 import { Panel } from '../../ui/Panel'
+import { RecipientDeclined, RecipientOffer } from './RecipientOffer'
 
 export default function Recipient({ batch: b, send }: RoleProps) {
+  if (b.phase === 'offered') return <RecipientOffer batch={b} send={send} />
+  if (b.phase === 'declined') return <RecipientDeclined batch={b} />
   const s = summary(b)
   return <Panel title="Temple Community Kitchen">
     {b.paused ? <p>The hotel paused the batch.</p> : b.phase === 'review' ? <>
@@ -22,7 +25,6 @@ export default function Recipient({ batch: b, send }: RoleProps) {
         Bag 2 damaged · set aside {b.approved.rolls} rolls
       </button>
     </> : b.phase === 'received' ? <p>Receipt recorded. Service pending.</p>
-      : b.phase === 'declined' ? <p>Offer closed without penalty.</p>
       : <p>Reserved {s.approved} items. Confirm receipt only after arrival.</p>}
   </Panel>
 }
