@@ -1,23 +1,58 @@
-import type { BagId, RoleProps } from '../../domain/batch'
-import { canPickup, summary } from '../../domain/selectors'
+import { useState, type ReactNode } from 'react'
+import type { RoleProps } from '../../domain/batch'
+import { summary } from '../../domain/selectors'
 import { Panel } from '../../ui/Panel'
+import {
+  VolunteerCrew,
+  VolunteerNav,
+  VolunteerProfile,
+  type VolunteerTab,
+} from './VolunteerCrewProfile'
+import { VolunteerPickup } from './VolunteerPickup'
+import { VolunteerCancelled, VolunteerOffline } from './VolunteerRecovery'
+import { VolunteerRewards } from './VolunteerRewards'
+import { VolunteerRouteWait } from './VolunteerRouteWait'
 
-const bags: BagId[] = ['214-1', '214-2']
+const WAIT_PHASES = new Set(['estimate', 'offered', 'reserved', 'count', 'review', 'ready'])
 
 export default function Volunteer({ batch: b, send }: RoleProps) {
+  const [tab, setTab] = useState<VolunteerTab>('runs')
   const s = summary(b)
-  return <Panel title="Sanduni · Crew UoM">
-    {(b.phase === 'review' || b.phase === 'ready') && <p>Wait. Do not leave until Nuwan releases the batch.</p>}
-    {b.phase === 'released' && <>
-      <p>Go to the hotel. Verify both bags at pickup.</p>
-      {bags.map((id, i) => <button key={id} disabled={b.scans.includes(id)}
-        onClick={() => send({ type: 'scan', id })}>
-        {b.scans.includes(id) ? 'Verified' : 'Simulate scan'} · bag {i + 1}
-      </button>)}
-      <button disabled={!canPickup(b)} onClick={() => send({ type: 'pickup' })}>Confirm pickup</button>
-    </>}
-    {b.phase === 'carrying' && <p>You have both bags. The recipient confirms the count at delivery.</p>}
-    {b.phase === 'declined' && <p>Cancelled. Stay put.</p>}
-    <p>December mission · {s.mission}/8 runs</p>
-  </Panel>
+
+  const isCancelled =
+    b.phase === 'declined' ||
+    b.transportRecovery === 'withdrawn' ||
+    b.transportRecovery === 'windowClosed' ||
+    b.transportRecovery === 'backupPending' ||
+    b.transportRecovery === 'backupFailed'
+
+  let body: ReactNode
+  if (tab === 'crew') {
+    body = <VolunteerCrew batch={b} />
+  } else if (tab === 'rewards' || b.phase === 'received') {
+    body = <VolunteerRewards batch={b} />
+  } else if (tab === 'profile') {
+    body = <VolunteerProfile batch={b} />
+  } else if (b.volunteerOffline) {
+    body = <VolunteerOffline batch={b} send={send} />
+  } else if (isCancelled) {
+    body = <VolunteerCancelled batch={b} send={send} />
+  } else if (WAIT_PHASES.has(b.phase) || (b.paused && b.phase === 'released')) {
+    body = <VolunteerRouteWait batch={b} send={send} />
+  } else if ((b.phase === 'released' && !b.transportRecovery) || b.phase === 'carrying') {
+    body = <VolunteerPickup batch={b} send={send} />
+  } else {
+    body = (
+      <Panel title="Sanduni · Crew UoM">
+        <p>December mission · {s.mission}/8 runs</p>
+      </Panel>
+    )
+  }
+
+  return (
+    <>
+      {body}
+      <VolunteerNav activeTab={tab} onSelect={setTab} />
+    </>
+  )
 }

@@ -151,6 +151,7 @@ for (const example of [
     await role('Donor')
     await button(new RegExp('Release ' + example.approved)).click()
     await role('Volunteer')
+    await expect(page.getByText(/5\/8 runs/)).toBeVisible()
     await button(/scan · bag 2/).click()
     await expect(button(/Confirm pickup/)).toBeDisabled()
     await button(/scan · bag 1/).click()
@@ -167,6 +168,8 @@ for (const example of [
     await role('Donor')
     await expect(page.getByText(result)).toBeVisible()
     await checkWidth()
+    await role('Volunteer')
+    await expect(page.getByText(/6\/8 runs/)).toBeVisible()
   })
 }
 
