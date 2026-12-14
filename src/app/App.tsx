@@ -1,11 +1,11 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { roles, type Role, type Phase, type RoleProps } from '../domain/batch'
 import { summary, total } from '../domain/selectors'
 import Donor from '../features/donor'
 import Recipient from '../features/recipient'
 import Volunteer from '../features/volunteer'
-import { Panel } from '../ui/Panel'
 import { PlanningStep } from './PlanningStep'
+import { roleNames, StartScreen, type StartRoute } from './StartScreen'
 import { emptySession, reduceSession, restore, serialize, storageKey } from './session'
 import styles from './App.module.css'
 
@@ -20,16 +20,10 @@ const status: Record<Phase, string> = {
   review: 'Kitchen review', ready: 'Ready for release', released: 'Pickup authorized',
   carrying: 'In transit', received: 'Receipt recorded', declined: 'Declined',
 }
-const roleNames: Record<Role, string> = { donor: 'Donor', recipient: 'Recipient', volunteer: 'Volunteer' }
-const roleDescriptions: Record<Role, string> = {
-  donor: 'List surplus and prepare the handover.',
-  recipient: 'Plan what your kitchen can receive.',
-  volunteer: 'Hold a route and verify the pickup.',
-}
-
-function readRoute(): Role | 'guide' | 'roles' {
+function readRoute(): Role | StartRoute {
   if (location.hash === '#/roles') return 'roles'
-  return roles.find(r => location.hash === '#/' + r) ?? 'guide'
+  if (location.hash === '#/guide') return 'guide'
+  return roles.find(r => location.hash === '#/' + r) ?? 'welcome'
 }
 function init() {
   try { return restore(sessionStorage.getItem(storageKey)) } catch { return emptySession }
@@ -38,12 +32,18 @@ function init() {
 export default function App() {
   const [session, dispatch] = useReducer(reduceSession, undefined, init)
   const [route, setRoute] = useState(readRoute)
+  const previousRoute = useRef(route)
   const [temporary, setTemporary] = useState(false)
   useEffect(() => {
     const sync = () => setRoute(readRoute())
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
+  useEffect(() => {
+    if (previousRoute.current === route) return
+    previousRoute.current = route
+    document.getElementById('screen-title')?.focus()
+  }, [route])
   useEffect(() => {
     try { sessionStorage.setItem(storageKey, serialize(session)) }
     catch { setTemporary(true) }
@@ -57,40 +57,19 @@ export default function App() {
     location.hash = '/' + role
   }
 
-  if (route === 'guide' || route === 'roles') return <main className={styles.shell}>
-    <header>
-      <strong>FoodLoop</strong>
-      {route === 'roles' && <a href="#/guide">Back to guide</a>}
+  const isStartRoute = route === 'welcome' || route === 'guide' || route === 'roles'
+  if (isStartRoute) return <div className={styles.frame}>
+    <header className={styles.topbar}>
+      <a className={styles.brand} href="#/">FoodLoop</a>
+      {route !== 'guide' && <a href="#/guide">Reviewer guide</a>}
     </header>
-    {route === 'guide' ? <>
-      <section className={styles.hero}>
-        <p>Interactive demo · Fictional sample data</p>
-        <h1>Follow one food donation</h1>
-        <p>Help a hotel share its surplus with a community kitchen and a volunteer driver.</p>
-      </section>
-      <Panel title="Start the demo">
-        <p>The guide suggests who acts next. Switch roles in the same tab to follow the handover.</p>
-        <button onClick={() => start('guided', started ? suggested : 'donor')}>
-          {started ? 'Continue guided journey' : 'Start guided journey'}
-        </button>
-        <a className={styles.switch} href="#/roles">Choose a role for unassisted testing</a>
-        {!started && <a className={styles.switch} href="#/recipient">Open the handover demo after counting</a>}
-      </Panel>
-      <p className={styles.label}>Forecasts, matching, scans and impact use simulated data.</p>
-    </> : <>
-      <h1>Choose your role</h1>
-      <p>Pick a role to start. You can switch roles during the handover.</p>
-      <ul className={styles.roleCards}>
-        {roles.map(role => <li key={role}>
-          <button className="secondary" onClick={() => start('unassisted', role)}>
-            <b>{roleNames[role]}</b>
-            <span>{roleDescriptions[role]}</span>
-          </button>
-        </li>)}
-      </ul>
-    </>}
-    {storageWarning}
-  </main>
+    <main className={styles.shell}>
+      <StartScreen route={route} started={started}
+        onStartGuide={() => start('guided', started ? suggested : 'donor')}
+        onChooseRole={role => start('unassisted', role)} />
+      {storageWarning}
+    </main>
+  </div>
 
   const role = route
   const s = summary(b)
@@ -98,32 +77,41 @@ export default function App() {
   const planning = b.phase === 'estimate' || b.phase === 'offered' || b.phase === 'reserved' || b.phase === 'count'
   const send: RoleProps['send'] = command => dispatch({ actor: role, revision: b.revision, command })
 
-  return <main className={styles.shell}>
-    <header><strong>FoodLoop</strong><div className={styles.headerActions}>
-      <a href="#/guide">Guide</a>
-      <button className="secondary" onClick={() => {
-        dispatch('reset')
-        location.hash = started && session.scenario === 'guided' ? '/donor'
-          : started ? '/roles' : '/recipient'
-      }}>Reset demo</button>
-    </div>
+  return <div className={styles.frame}>
+    <header className={styles.topbar}>
+      <a className={styles.brand} href="#/">FoodLoop</a>
+      <div className={styles.headerActions}>
+        <a href="#/guide">Reviewer guide</a>
+        <button className="secondary" onClick={() => {
+          dispatch('reset')
+          location.hash = started && session.scenario === 'guided' ? '/donor'
+            : started ? '/roles' : '/recipient'
+        }}>{started ? 'Reset workspace' : 'Reset demo'}</button>
+      </div>
     </header>
-    <p className={styles.label}>{started ? 'Simulated donation' : 'Handover demo'} · Sample data</p>
-    <h1>{planning ? 'Tonight’s donation' : 'Tonight’s handover'}</h1>
-    <nav aria-label="Demo role">
-      {roles.map(r => <a key={r} aria-current={role === r ? 'page' : undefined} href={'#/' + r}>{roleNames[r]}</a>)}
-    </nav>
-    <section className={styles.summary} aria-live="polite">
-      <small>Batch #{b.id} · Revision {b.revision}</small>
-      <h2>{b.paused ? 'Paused' : status[b.phase]}</h2>
-      {(!started || total(b.counted) > 0) &&
-        <div>{total(b.counted)} counted · {b.approved ? s.approved + ' approved' : 'Approval pending'}</div>}
-      {b.receipt && <div>{s.received} received · {s.unresolved} unresolved</div>}
-    </section>
-    {planning ? <PlanningStep batch={b} role={role} send={send} /> : <View batch={b} send={send} />}
-    {session.scenario !== 'unassisted' && suggested !== role &&
-      <a className={styles.switch} href={'#/' + suggested}>View as {roleNames[suggested]} →</a>}
-    {storageWarning}
-    {!started && <footer>This demo starts after count and recipe review.</footer>}
-  </main>
+    <main className={styles.shell}>
+      <div className={styles.intro}>
+        <p className={styles.label}>{roleNames[role]} workspace</p>
+        <h1 id="screen-title" tabIndex={-1}>{planning ? 'Tonight’s donation' : 'Tonight’s handover'}</h1>
+      </div>
+      <nav aria-label="Switch role" className={styles.roleNav}>
+        {roles.map(r => <a key={r} aria-current={role === r ? 'page' : undefined} href={'#/' + r}>{roleNames[r]}</a>)}
+      </nav>
+      <section className={styles.summary} aria-live="polite">
+        <div className={styles.batchMeta}>
+          <small>Batch #{b.id} · Revision {b.revision}</small>
+          <small>Sample data</small>
+        </div>
+        <h2>{b.paused ? 'Paused' : status[b.phase]}</h2>
+        {(!started || total(b.counted) > 0) &&
+          <div>{total(b.counted)} counted · {b.approved ? s.approved + ' approved' : 'Approval pending'}</div>}
+        {b.receipt && <div>{s.received} received · {s.unresolved} unresolved</div>}
+      </section>
+      {planning ? <PlanningStep batch={b} role={role} send={send} /> : <View batch={b} send={send} />}
+      {session.scenario !== 'unassisted' && suggested !== role &&
+        <a className={styles.switch} href={'#/' + suggested}>View as {roleNames[suggested]} →</a>}
+      {storageWarning}
+      {!started && <footer>This demo starts after count and recipe review.</footer>}
+    </main>
+  </div>
 }
