@@ -187,9 +187,8 @@
 .disclosure svg { align-self: start; margin-top: 1px; color: var(--forest); }
 .shortcut { background: none; border: 0; color: var(--forest); justify-self: center; min-height: 44px; font-size: .875rem; text-align: center; }
 :is(.screen[data-screen="login"], .screen[data-screen="signup"]) .headerLink { color: #cfe6da; }
-.accountLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; }
-.accountLinks a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; color: #dcebe3; font-size: .875rem; font-weight: 560; }
-.accountLinks a:hover { text-decoration: underline; }
+.accountLinks { display: flex; flex-wrap: wrap; gap: 10px; }
+.accountLinks a { flex: 1 1 7rem; min-height: 48px; display: grid; place-items: center; padding: 6px 12px; border: 1px solid #ffffff59; border-radius: 16px; color: white; font-weight: 580; }
 .account { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 8px 22px 20px; overflow-wrap: anywhere; }
 .account h1 { font-size: 2.25rem; font-weight: 580; letter-spacing: -.045em; line-height: 1.05; }
 .account h1 + p { margin-top: 8px; color: #cfe6da; }
@@ -207,7 +206,7 @@
 .accountRoles input:focus-visible + span { outline: 3px solid #ffb17f; outline-offset: 2px; }
 .accountNote { display: flex; gap: 8px; font-size: .8125rem; color: #cfe6da; }
 .account .primary { min-height: 56px; }
-:is(.screen[data-screen="welcome"], .screen[data-screen="login"], .screen[data-screen="signup"]) { position: relative; --photo: clamp(230px, 54svh, 480px); }
+:is(.screen[data-screen="welcome"], .screen[data-screen="login"], .screen[data-screen="signup"]) { position: relative; --photo: clamp(220px, 48svh, 430px); }
 .screen[data-screen="login"] { --photo: clamp(190px, 37svh, 330px); }
 .screen[data-screen="signup"] { --photo: clamp(150px, 23svh, 230px); }
 .photo { position: absolute; inset: 0 0 auto; height: var(--photo); overflow: hidden; }

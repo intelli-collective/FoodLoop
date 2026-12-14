@@ -111,8 +111,8 @@ export function StartScreen({ route, onStartOver, onStart, onPlay, onUnassisted,
         <div className={styles.accountLinks}>
           <a href="#/login">Log in</a>
           <a href="#/signup">Sign up</a>
-          <a href="#/guide">See the guided demo</a>
         </div>
+        <a className={styles.lightLink} href="#/guide">See the guided demo <Icon name="chevronRight" size={14} /></a>
       </div>
       {storageWarning}
     </main>}
