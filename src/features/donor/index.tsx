@@ -1,7 +1,7 @@
 import type { RoleProps } from '../../domain/batch'
-import { summary } from '../../domain/selectors'
 import { Panel } from '../../ui/Panel'
 import { DonorCount } from './DonorCount'
+import { DonorImpact } from './DonorImpact'
 import { DonorRelease } from './DonorRelease'
 import { DonorTonight } from './DonorTonight'
 
@@ -13,10 +13,8 @@ export default function Donor({ batch: b, send }: RoleProps) {
   if (b.phase === 'review' || b.phase === 'ready' || b.phase === 'released' || b.phase === 'carrying') {
     return <DonorRelease batch={b} send={send} />
   }
-  const s = summary(b)
+  if (b.phase === 'received') return <DonorImpact batch={b} send={send} />
   return <Panel title="Harbourline Hotel">
-    {b.phase === 'received' && <p>Estimated impact · {s.meals} meal equivalents and {s.kilograms} kg.
-      Assumed 0.9 meal and 0.08 kg per accepted item.</p>}
     {b.phase === 'declined' && <p>Keep all items at the hotel. No delivery.</p>}
   </Panel>
 }
