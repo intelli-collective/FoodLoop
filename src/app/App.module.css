@@ -26,11 +26,9 @@
 }
 .topbar button { min-height: 44px; padding: 8px 14px; font-size: .875rem; }
 .shell { margin: 0 auto; padding: 20px clamp(16px, 4vw, 32px) 40px; max-width: 40rem; display: grid; gap: 16px; }
-.shell:has(.welcome) { max-width: 68rem; }
-.label, .sampleNote, .shell footer { color: var(--muted); font-size: .875rem; }
+.label, .shell footer { color: var(--muted); font-size: .875rem; }
 .shell h1 { color: var(--forest); font-size: clamp(1.85rem, 4vw, 2.4rem); letter-spacing: -.045em; line-height: 1.08; overflow-wrap: anywhere; }
 .intro { display: grid; gap: 8px; }
-.startContent { display: grid; gap: 20px; padding-block: clamp(8px, 4vw, 24px); }
 .roleNav { display: flex; flex-wrap: wrap; gap: 4px; border-radius: 16px; background: white; padding: 4px; }
 .roleNav a {
   flex: 1 1 auto;
@@ -49,52 +47,7 @@
 .batchMeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
 .switch { color: var(--forest); text-align: center; padding: 12px; }
 .headerActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-.welcome {
-  display: grid;
-  background: white;
-  border-radius: 26px;
-}
-.welcomeCopy { display: grid; align-content: center; justify-items: start; gap: 16px; padding: clamp(20px, 5vw, 56px); }
-.shell .welcome h1 { font-size: clamp(2.3rem, 6vw, 4.5rem); max-width: 14ch; }
-.welcomeCopy p { max-width: 36ch; }
-.welcomePhoto { position: relative; aspect-ratio: 3 / 2; border-radius: 0 0 26px 26px; overflow: hidden; }
-.welcomePhoto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (min-width: 46rem) {
-  .welcome { grid-template-columns: 1fr 1fr; min-height: 26rem; }
-  .welcomePhoto { aspect-ratio: auto; border-radius: 0 26px 26px 0; }
-  .welcomePhoto img { position: absolute; inset: 0; }
-}
-.primaryLink {
-  background: var(--forest);
-  color: white;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 12px 24px;
-  border-radius: 16px;
-}
-.primaryLink:hover { background: var(--ink); }
-.roleCards, .matches { margin: 0; padding: 0; display: grid; gap: 12px; list-style: none; }
-.roleCards button {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 20px;
-  color: var(--ink);
-  border: 1px solid transparent;
-  text-align: left;
-}
-.roleCards button:hover { border-color: var(--forest); }
-.roleCardCopy { display: grid; gap: 2px; }
-.roleCardCopy b { font-size: 1.18rem; }
-.roleCardCopy span { font-weight: 400; }
-.roleArrow { flex: 0 0 auto; font-size: 1.3rem; }
-.roleCards [data-role="donor"] { background: var(--peach); }
-.roleCards [data-role="recipient"] { background: var(--mint); }
-.roleCards [data-role="volunteer"] { background: var(--amber); }
+.matches { margin: 0; padding: 0; display: grid; gap: 12px; list-style: none; }
 .forecast { color: var(--forest); font-size: 2.5rem; font-weight: 700; line-height: 1.1; }
 .forecast span { font-size: 1.125rem; }
 .shell details summary { cursor: pointer; color: var(--forest); width: fit-content; min-height: 44px; padding-block: 10px; font-weight: 650; }

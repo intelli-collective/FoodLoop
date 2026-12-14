@@ -58,18 +58,9 @@ export default function App() {
   }
 
   const isStartRoute = route === 'welcome' || route === 'guide' || route === 'roles'
-  if (isStartRoute) return <div className={styles.frame}>
-    <header className={styles.topbar}>
-      <a className={styles.brand} href="#/">FoodLoop</a>
-      {route !== 'guide' && <a href="#/guide">Reviewer guide</a>}
-    </header>
-    <main className={styles.shell}>
-      <StartScreen route={route} started={started}
-        onStartGuide={() => start('guided', started ? suggested : 'donor')}
-        onChooseRole={role => start('unassisted', role)} />
-      {storageWarning}
-    </main>
-  </div>
+  if (isStartRoute) return <StartScreen route={route} started={started}
+    onStartGuide={() => start('guided', started ? suggested : 'donor')}
+    onChooseRole={role => start('unassisted', role)} storageWarning={storageWarning} />
 
   const role = route
   const s = summary(b)
