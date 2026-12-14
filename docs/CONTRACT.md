@@ -2,9 +2,9 @@
 
 ## What runs today
 
-One Vite application mounts one role at a time. [App.tsx](../src/app/App.tsx) translates a hash into a feature and attaches the actor and current batch revision. [session.ts](../src/app/session.ts) sends each action to [transition.ts](../src/domain/transition.ts). Successful actions append to a session log. [selectors.ts](../src/domain/selectors.ts) derives the values for every role. The domain has no React or browser dependency.
+One Vite application shows one screen at a time. [App.tsx](../src/app/App.tsx) renders the start screens or one role feature from the hash and attaches the actor and current batch revision. [session.ts](../src/app/session.ts) sends each action to [transition.ts](../src/domain/transition.ts). Successful actions append to a session log. [selectors.ts](../src/domain/selectors.ts) derives the values for every role. The domain has no React or browser dependency.
 
-Each `src/features/<role>/index.tsx` has a default component export. Features import domain types/selectors and shared UI. The shell alone imports features. Features never import sibling features, session persistence or the app shell. Add role-specific components and *.module.css locally.
+Each `src/features/<role>/index.tsx` has a default component export that takes `RoleProps` and chooses the screen from the batch and the address. Features import domain types/selectors and shared UI. The shell alone imports features. Features never import sibling features, session persistence or the app shell.
 
 ```tsx
 import type { RoleProps } from '../../domain/batch'
@@ -16,21 +16,13 @@ export default function Donor({ batch, send }: RoleProps) {
 }
 ```
 
-A role can export `ownedPhases` alongside its existing default component:
-
-```tsx
-import type { Phase } from '../../domain/batch'
-
-export const ownedPhases = ['offered', 'review'] as const satisfies readonly Phase[]
-```
-
-List only the phases the role fully renders. The component receives the current `batch` and `send` through `RoleProps`. For an owned phase, the feature supplies the board heading, status and any board-specific navigation. Give its main heading `id="screen-title"` and `tabIndex={-1}` so the shell can focus it on role entry. The shell keeps the role switcher, guide, reset and optional guided links. Unclaimed planning phases use the shared planning screens. Other unclaimed phases use the existing default component and shared overview.
+Secondary screens use `#/role/view` through [useView](../src/ui/nav.ts), for example `#/recipient/sms` or `#/donor/history`. An address only chooses what to read. A view that depends on a batch state has to check that state. Each screen gives its main heading `id="screen-title"` and `tabIndex={-1}`; the shell focuses it when the screen changes. [Screen](../src/ui/kit.tsx) supplies the scrolling area, the action area and the role's bottom navigation.
 
 This minimal example illustrates the boundary. Show users the blocking reason in the actual UI. [batch.ts](../src/domain/batch.ts) is the authoritative type definition. Keep unsubmitted form input local. Persist accepted quantities and workflow events only through the shared API.
 
-### Optional recipient SMS entry
+A new visit starts a guided session at the 5 pm estimate. The reviewer guide's exception links ([guide.ts](../src/app/guide.ts)) replay legal commands from the start, so they replace the current session and cannot reach a state the guards forbid. **Start tonight over** on the role screen resets it. SMS mode is a preview only; no text is sent.
 
-M3 provides the simulated R4 `RecipientSms` board. The recipient feature entry exports it as `SmsEntry`, which the shell mounts for `#/recipient/sms`. The guide and role chooser link to that route. The shell passes the current batch and dispatches actions as the recipient. Opening the route does not start or reset a session. The SMS screen is a preview only; no text is sent and the workflow still uses the regular shared guards.
+The donor count screen sends the entered quantities with `confirmCount`, limited to the 30 pastries and 25 rolls the kitchen reserved. **Correct the count** (`#/donor/correct`) sends `reviseCount` for a planned batch before release.
 
 ## Planning commands
 
@@ -47,11 +39,11 @@ The guided and unassisted scenarios start at `estimate`. `batch.planning` carrie
 | Donor | `submitCount` | Count phase with both declarations verified and a current volunteer hold. Moves to review. |
 | Recipient | `decline` | Offered, reserved or review. Moves to declined and clears an existing planning hold. |
 
-Approval accepts any whole number of rolls from one through the confirmed roll count. For a planning batch, the approved total also has to fit the selected kitchen capacity. Role screens can use `canApprove(batch, rolls)` to validate a choice. Approval binds the held assignment to the new approval revision through `loadRevision`. The starter recipient screen still offers the two sample choices.
+Approval accepts any whole number of rolls from one through the confirmed roll count. For a planning batch, the approved total also has to fit the selected kitchen capacity. Role screens can use `canApprove(batch, rolls)` to validate a choice. Approval binds the held assignment to the new approval revision through `loadRevision`. The recipient screen offers all of the count or four rolls fewer.
 
 ## Command table for batch 214
 
-The [seed](../src/scenarios/initial.ts) starts at `review`, revision 1, with 30 pastries and 24 rolls, verification, volunteer assignment and time fit set to true. These are scenario assumptions. The seed omits the pre-count screens.
+The [seed](../src/scenarios/initial.ts) starts at `review`, revision 1, with 30 pastries and 24 rolls, verification, volunteer assignment and time fit set to true. These are scenario assumptions. Tests and older saved sessions use this seed. The app no longer starts from it.
 
 | Sender | Command | Allowed when | Result |
 |---|---|---|---|
@@ -64,7 +56,7 @@ The [seed](../src/scenarios/initial.ts) starts at `review`, revision 1, with 30 
 | Volunteer | `{type:'pickup'}` | Released, both expected bags scanned | Carrying |
 | Recipient | `{type:'receive', outcome:'all'}` or `missingRoll`, `damagedRolls` | Carrying with approval | Received, records accepted item counts once |
 
-Wrong actor, stale revision, duplicate or out-of-order inputs leave the state unchanged. Revision denotes the approved load version, not an event counter. Reset is a shell action. There is currently no reopening a declined or received batch except Reset demo.
+Wrong actor, stale revision, duplicate or out-of-order inputs leave the state unchanged. Revision denotes the approved load version, not an event counter. Reset is a shell action. There is currently no reopening a declined or received batch except Start tonight over.
 
 ## Delivery exceptions and communications
 

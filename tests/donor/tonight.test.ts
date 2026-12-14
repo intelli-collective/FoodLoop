@@ -1,5 +1,5 @@
+import { disabled, markup } from '../screen'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { summarizePlanning } from '../../src/domain/planning'
 import { transition } from '../../src/domain/transition'
@@ -7,7 +7,7 @@ import Donor from '../../src/features/donor'
 import { initialPlanning, plannedBatch } from '../../src/scenarios/planning'
 
 test('Donor renders D1 Tonight view for estimate phase with 35–55 forecast and Temple match', () => {
-  const html = renderToStaticMarkup(createElement(Donor, { batch: plannedBatch, send: () => {} }))
+  const html = markup(createElement(Donor, { batch: plannedBatch, send: () => {} }))
   expect(html).toContain('Harbourline Hotel')
   expect(html).toContain('35–55')
   expect(html).toContain('20–30')
@@ -39,7 +39,7 @@ test('Send estimate is disabled when no candidate is eligible', () => {
       candidates: initialPlanning.candidates.map(c => ({ ...c, transportAvailable: false })),
     },
   }
-  const html = renderToStaticMarkup(createElement(Donor, { batch: noMatchBatch, send: () => {} }))
+  const html = markup(createElement(Donor, { batch: noMatchBatch, send: () => {} }))
   expect(html).toContain('No eligible kitchen matches tonight’s constraints.')
-  expect(html).toMatch(/<button[^>]*disabled=""[^>]*>.*Send estimate/)
+  expect(disabled(html, 'Send estimate')).toBe(true)
 })

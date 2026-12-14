@@ -1,28 +1,36 @@
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { canRelease } from '../../src/domain/selectors'
-import { DonorFallback } from '../../src/features/donor/DonorFallback'
+import Donor from '../../src/features/donor'
+import { BackupPending, FindingVolunteer } from '../../src/features/donor/Handover'
 import { ready, send } from '../helpers'
+import { disabled, markup, noop, text } from '../screen'
 
-test('D3b No volunteer yet preserves 50-item load and blocks release', () => {
+const props = { send: noop, go: noop }
+
+test('a ready batch without a volunteer blocks release', () => {
   const unassigned = { ...ready, assigned: false }
   expect(canRelease(unassigned)).toBe(false)
   expect(send(unassigned, 'donor', { type: 'release' })).toBe(unassigned)
-
-  const html = renderToStaticMarkup(createElement(DonorFallback, { batch: unassigned, send: () => {} }))
-  expect(html).toContain('No one has said yes yet')
-  expect(html).toContain('Approved load: 50 items')
-  expect(html).not.toContain('Release 50 items')
+  const html = markup(createElement(Donor, { batch: unassigned, send: noop }))
+  expect(disabled(html, 'Release 50 items')).toBe(true)
 })
 
-test('D3e Expired window shows recipient backup and blocks release', () => {
+test('losing the volunteer shows the search and offers no release', () => {
+  const withdrawn = send(ready, 'volunteer', { type: 'withdrawRoute' })
+  const copy = text(createElement(Donor, { batch: withdrawn, send: noop }))
+  expect(copy).toContain('No one has said yes yet')
+  expect(copy).not.toContain('Release 50 items')
+  expect(text(createElement(FindingVolunteer, { ...props, batch: withdrawn }))).toContain('No one has said yes yet')
+})
+
+test('an expired window shows the recipient backup and blocks release', () => {
   const expired = { ...ready, windowFits: false }
   expect(canRelease(expired)).toBe(false)
   expect(send(expired, 'donor', { type: 'release' })).toBe(expired)
-
-  const html = renderToStaticMarkup(createElement(DonorFallback, { batch: expired, send: () => {} }))
-  expect(html).toContain('No volunteer. The recipient’s backup applies.')
-  expect(html).toContain('No volunteer credit for self-collection')
-  expect(html).toContain('50 approved · 4 retained at hotel')
+  const withdrawn = send(ready, 'volunteer', { type: 'withdrawRoute' })
+  const copy = text(createElement(BackupPending, { ...props, batch: withdrawn }))
+  expect(copy).toContain('No volunteer. The recipient’s backup applies.')
+  expect(copy).toContain('No volunteer credit for self-collection')
+  expect(copy).toContain('50 items accepted')
 })

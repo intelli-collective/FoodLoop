@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import routeArtwork from '../assets/shared/v5-welcome-route.svg'
 import type { Role } from '../domain/batch'
-import { V5Icon } from '../ui/V5Icon'
+import { Icon, type IconName } from '../ui/icons'
+import { scenarios, type ScenarioKey } from './guide'
 import styles from './StartScreen.module.css'
 
 export type StartRoute = 'welcome' | 'roles' | 'guide'
@@ -18,19 +19,7 @@ const roleCards = [
   { role: 'recipient', description: 'Kitchen, shelter or care home serving meals' },
 ] as const
 
-const exceptions = [
-  { title: 'Missing allergen record', role: 'Donor',
-    steps: 'In the guided journey, record the count and mark either recipe unknown. The kitchen review stays blocked.' },
-  { title: 'No volunteer says yes', role: 'Donor' },
-  { title: 'Backup collection fails', role: 'Recipient' },
-  { title: 'Recipient closes early', role: 'Volunteer' },
-  { title: 'Poor connection', role: 'Volunteer' },
-  { title: 'Bag label or seal problem', role: 'Volunteer' },
-  { title: 'Damaged bag on arrival', role: 'Recipient',
-    steps: 'After both bags are picked up, switch to Recipient and choose the damaged bag receipt option.' },
-  { title: 'One roll missing', role: 'Recipient',
-    steps: 'After pickup, switch to Recipient, report one roll missing, then open Donor to check the final record.' },
-]
+const roleIcons: Record<Role, IconName> = { donor: 'pot', volunteer: 'bike', recipient: 'heart' }
 
 function WelcomeArtwork() {
   return <div className={styles.artwork} role="img"
@@ -38,7 +27,7 @@ function WelcomeArtwork() {
     <img src={routeArtwork} alt="" width={390} height={380} />
     <div className={styles.artworkOverlay} aria-hidden="true">
       {roleCards.map(({ role }) => <div key={role} className={styles.artworkRole} data-role={role}>
-        <span className={styles.roleIcon} data-role={role}><V5Icon name={role} size={30} /></span>
+        <span className={styles.roleIcon} data-role={role}><Icon name={roleIcons[role]} size={30} /></span>
         <span>{roleNames[role]}</span>
       </div>)}
       <div className={styles.exampleItems}>
@@ -50,44 +39,35 @@ function WelcomeArtwork() {
         <div><b>50 items</b><span>example only</span></div>
       </div>
       <div className={styles.exampleReceipt}>
-        <span className={styles.checkIcon}><V5Icon name="check" size={16} /></span>
+        <span className={styles.checkIcon}><Icon name="check" size={16} /></span>
         <div><b>Example receipt</b><span>Temple Community Kitchen</span></div>
       </div>
     </div>
   </div>
 }
 
-function SmsLink({ welcomeLabel, available }: { welcomeLabel: boolean; available: boolean }) {
-  const label = welcomeLabel ? 'No smartphone? Recipient by SMS' : 'SMS-only recipient'
-  if (available) return <a href="#/recipient/sms" className={styles.sms}>
-    <V5Icon name="sms" size={18} />{label}
-  </a>
-  return <button className={styles.sms} disabled>
-    <V5Icon name="sms" size={18} />
-    <span>{label}
-      <small>Coming later</small>
-    </span>
-  </button>
+function SmsLink({ label }: { label: string }) {
+  return <a href="#/recipient/sms" className={styles.sms}><Icon name="chat" size={18} />{label}</a>
 }
 
 type Props = {
   route: StartRoute
-  started: boolean
-  onChooseRole: (role: Role) => void
-  onStartGuide: () => void
+  onStartOver: () => void
+  onPlay: () => void
+  onUnassisted: () => void
+  onScenario: (key: ScenarioKey) => void
   storageWarning?: ReactNode
-  smsAvailable: boolean
 }
 
-export function StartScreen({ route, started, onChooseRole, onStartGuide, storageWarning, smsAvailable }: Props) {
+export function StartScreen({ route, onStartOver, onPlay, onUnassisted, onScenario, storageWarning }: Props) {
   return <div className={styles.screen} data-screen={route}>
     <header className={styles.header}>
       <a className={styles.brand} href="#/">
-        <span className={styles.brandIcon}><V5Icon name={route === 'welcome' ? 'loop' : 'leaf'} /></span>
+        <span className={styles.brandIcon}><Icon name={route === 'welcome' ? 'route' : 'leaf'} /></span>
         FoodLoop
       </a>
-      {route === 'welcome' && <span className={styles.language} lang="en"><V5Icon name="globe" size={15} />English</span>}
-      {route === 'roles' && <a className={styles.headerLink} href="#/guide">Guide <V5Icon name="chevron" size={14} /></a>}
+      {route === 'welcome' && <span className={styles.language} lang="en"><Icon name="globe" size={15} />English</span>}
+      {route === 'roles' && <a className={styles.headerLink} href="#/guide">Guide <Icon name="chevronRight" size={14} /></a>}
       {route === 'guide' && <span className={styles.guideLabel}>Reviewer guide</span>}
     </header>
 
@@ -99,8 +79,8 @@ export function StartScreen({ route, started, onChooseRole, onStartGuide, storag
         <p>Donors, volunteers and recipients share one plan every night.</p>
       </div>
       <div className={styles.welcomeActions}>
-        <a className={styles.primary} href="#/roles">{started ? 'Choose a role' : 'Get started'}</a>
-        <a className={styles.lightLink} href="#/guide">Back to guide <V5Icon name="chevron" size={14} /></a>
+        <a className={styles.primary} href="#/roles">Get started</a>
+        <a className={styles.lightLink} href="#/guide">Back to guide <Icon name="chevronRight" size={14} /></a>
       </div>
       {storageWarning}
     </main>}
@@ -112,14 +92,15 @@ export function StartScreen({ route, started, onChooseRole, onStartGuide, storag
       </div>
       <ul className={styles.roleCards}>
         {roleCards.map(({ role, description }) => <li key={role}>
-          <button onClick={() => onChooseRole(role)}>
-            <span className={styles.roleIcon} data-role={role}><V5Icon name={role} size={24} /></span>
+          <a href={'#/' + role}>
+            <span className={styles.roleIcon} data-role={role}><Icon name={roleIcons[role]} size={24} /></span>
             <span className={styles.roleCardCopy}><b>{roleNames[role]}</b><span>{description}</span></span>
-            <V5Icon name="chevron" />
-          </button>
+            <Icon name="chevronRight" />
+          </a>
         </li>)}
       </ul>
-      <SmsLink welcomeLabel available={smsAvailable} />
+      <SmsLink label="No smartphone? Recipient by SMS" />
+      <button type="button" className={styles.shortcut} onClick={onStartOver}>Start tonight over</button>
       {storageWarning}
     </main>}
 
@@ -131,29 +112,27 @@ export function StartScreen({ route, started, onChooseRole, onStartGuide, storag
       <section className={styles.journey} aria-labelledby="journey-title">
         <h2 id="journey-title">Test 1 · Normal journey</h2>
         <p>Estimate → reserve → hold → count → the recipient decides how much travels → release → two-bag pickup → receipt → record.</p>
-        <button className={styles.primary} onClick={onStartGuide}>
-          <V5Icon name="chevron" size={19} />{started ? 'Continue guided journey' : 'Play the full journey'}
+        <button className={styles.primary} onClick={onPlay}>
+          <Icon name="chevronRight" size={19} />Play the full journey
         </button>
-        <a className={styles.lightLink} href="#/roles">Unassisted test: start at the role screen <V5Icon name="chevron" size={14} /></a>
+        <button type="button" className={styles.lightLink} onClick={onUnassisted}>
+          Unassisted test: start at the role screen <Icon name="chevronRight" size={14} />
+        </button>
       </section>
       <section className={styles.exceptions} aria-labelledby="exceptions-title">
         <h2 id="exceptions-title">Test 2 · Exceptions</h2>
         <ul>
-          {exceptions.map(({ title, role, steps }) => <li key={title}>
-            {steps ? <details>
-              <summary><span>{title}</span><small>{role}</small><V5Icon name="chevron" size={15} /></summary>
-              <p>{steps}</p>
-            </details> : <div className={styles.unavailable}>
-              <span>{title}</span><small>{role} · Pending</small>
-            </div>}
+          {(Object.keys(scenarios) as ScenarioKey[]).map(key => <li key={key}>
+            <button type="button" onClick={() => onScenario(key)}>
+              <span>{scenarios[key].title}</span><small>{scenarios[key].role}</small><Icon name="chevronRight" size={15} />
+            </button>
           </li>)}
         </ul>
       </section>
-      <SmsLink welcomeLabel={false} available={smsAvailable} />
-      <p className={styles.disclosure}><V5Icon name="spark" size={15} />
-        Simulated: forecast, matching, scans and impact. Use this guide or your browser’s back button to return.
+      <SmsLink label="SMS-only recipient" />
+      <p className={styles.disclosure}><Icon name="spark" size={15} />
+        Simulated: forecast, matching, scans, SMS, calls and connectivity. Dark DEMO buttons stand in for another person.
       </p>
-      {!started && <a className={styles.shortcut} href="#/recipient">Open the handover demo after counting</a>}
       {storageWarning}
     </main>}
   </div>

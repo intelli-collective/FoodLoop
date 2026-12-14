@@ -11,6 +11,7 @@ M1 collects updates from each handoff before release. This is a working inventor
 | React, React DOM, Vite, TypeScript, Vitest, Playwright and build plugins | Development, UI and checks | See [manifest](../package.json) and [exact dependency tree](../package-lock.json) |
 | OpenAI ChatGPT / Codex | Starter architecture, code, tests and documentation assistance | Team reviews and explains the result. Add any further tools actually used |
 | Synthetic batch #214 and sample conversion assumptions | Repeatable prototype | Describe inputs and limitations. No validated impact claim |
-| Fonts, illustrations, maps and icons | Reference only until deliberately imported | Record creator, URL, license and modifications per imported asset |
+| [Geist](https://fontsource.org/fonts/geist) and [Geist Mono](https://fontsource.org/fonts/geist-mono) by the Geist project, `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` 5.3.1, OFL-1.1 | App typefaces, bundled unmodified from [main.tsx](../src/main.tsx). M1 owns | License ships in each package |
+| Fonts not listed above, illustrations, maps and icons | Illustrations and maps in `src/assets/v5` come from the V5 export. Others are reference only until deliberately imported | Record creator, URL, license and modifications per imported asset |
 
 For new sources record the title, creator, exact URL or filename, version, license or permission, where used and responsible owner. Keep participant identities and private links out of this register.

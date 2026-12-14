@@ -1,72 +1,59 @@
-import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { summary } from '../../src/domain/selectors'
+import { describe, expect, test } from 'vitest'
 import Recipient from '../../src/features/recipient'
+import { summary } from '../../src/domain/selectors'
 import { initialBatch } from '../../src/scenarios/initial'
 import { send } from '../helpers'
+import { disabled, markup, noop, text } from '../screen'
 
-describe('Recipient capacity and incoming load (R2, R2a, R2k, R2t)', () => {
-  it('renders R2 capacity options (30+20=50 and 30+24=54) and scenario assumption in review', () => {
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: initialBatch, send: () => {} }))
+const element = (batch: typeof initialBatch) => createElement(Recipient, { batch, send: noop })
+const noReceipt = (copy: string) => {
+  for (const control of ['Accept all', 'Count is different', 'Problem or refuse']) expect(copy).not.toContain(control)
+}
 
-    expect(html).toContain('R2 · Capacity check')
-    expect(html).toContain('Scenario assumption')
-    expect(html).toContain('Take 20 rolls (50 total)')
-    expect(html).toContain('Take 24 rolls (all 54)')
-    expect(html).toContain('Decline tonight')
+describe('Recipient capacity and incoming load', () => {
+  test('offers 50, 54 or withdrawal at the final count', () => {
+    const copy = text(element(initialBatch))
+    for (const part of ['Take 20 rolls (50 total)', 'Take all 54', '4 rolls stay at the hotel', 'Withdraw']) {
+      expect(copy).toContain(part)
+    }
   })
 
-  it('approves 50 items with 4 rolls retained at the hotel on reduced capacity (R2a)', () => {
+  test('approving 50 retains 4 rolls and offers no receipt controls', () => {
     const batch = send(initialBatch, 'recipient', { type: 'approve', rolls: 20 })
-    const s = summary(batch)
-
-    expect(s.approved).toBe(50)
-    expect(s.retained).toBe(4)
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch, send: () => {} }))
-    expect(html).toContain('R2a · Take 50')
-    expect(html).toContain('4 rolls stay with')
-    expect(html).not.toContain('Accept all')
-    expect(html).not.toContain('One roll missing')
+    expect(summary(batch)).toMatchObject({ approved: 50, retained: 4 })
+    const copy = text(element(batch))
+    expect(copy).toContain('50 accepted. Waiting for the donor to release.')
+    expect(copy).toContain('30 pastries + 20 rolls')
+    noReceipt(copy)
   })
 
-  it('approves all 54 items with 0 retained on full capacity (R2k)', () => {
+  test('approving all 54 retains nothing', () => {
     const batch = send(initialBatch, 'recipient', { type: 'approve', rolls: 24 })
-    const s = summary(batch)
-
-    expect(s.approved).toBe(54)
-    expect(s.retained).toBe(0)
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch, send: () => {} }))
-    expect(html).toContain('R2k · Kept 54')
-    expect(html).toContain('0 retained')
-    expect(html).not.toContain('Accept all')
+    expect(summary(batch)).toMatchObject({ approved: 54, retained: 0 })
+    const copy = text(element(batch))
+    expect(copy).toContain('54 accepted. Waiting for the donor to release.')
+    noReceipt(copy)
   })
 
-  it('renders incoming state (R2t) in released phase without any receipt recording controls', () => {
+  test('a released load is incoming, without receipt recording controls', () => {
     const approved = send(initialBatch, 'recipient', { type: 'approve', rolls: 20 })
-    const released = send(approved, 'donor', { type: 'release' })
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: released, send: () => {} }))
-    expect(html).toContain('R2t · Incoming')
-    expect(html).toContain('Your 50 items are on the way')
-    expect(html).not.toContain('Accept all')
-    expect(html).not.toContain('One roll missing')
-    expect(html).not.toContain('Bag 2 damaged')
+    const copy = text(element(send(approved, 'donor', { type: 'release' })))
+    expect(copy).toContain('Released. Waiting for pickup.')
+    expect(copy).toContain('50 items')
+    noReceipt(copy)
   })
 
-  it('disables approval buttons when batch is not verified and shows paused state when paused', () => {
-    const unverified = { ...initialBatch, verified: false }
-    const unverifiedHtml = renderToStaticMarkup(
-      createElement(Recipient, { batch: unverified, send: () => {} }),
-    )
-    expect(unverifiedHtml).toContain('Waiting for hotel count verification')
+  test('an unverified count disables approval', () => {
+    const html = markup(element({ ...initialBatch, verified: false }))
+    expect(html).toContain('Waiting for hotel count verification')
+    expect(disabled(html, 'Take all 54')).toBe(true)
+    expect(disabled(html, 'Take 20 rolls')).toBe(true)
+  })
 
-    const paused = send(initialBatch, 'donor', { type: 'pause' })
-    const pausedHtml = renderToStaticMarkup(
-      createElement(Recipient, { batch: paused, send: () => {} }),
-    )
-    expect(pausedHtml).toContain('The hotel paused the batch.')
+  test('a paused batch is shown and its choices are disabled', () => {
+    const html = markup(element(send(initialBatch, 'donor', { type: 'pause' })))
+    expect(html).toContain('The hotel paused the batch.')
+    for (const choice of ['Take all 54', 'Take 20 rolls', 'Withdraw']) expect(disabled(html, choice)).toBe(true)
   })
 })

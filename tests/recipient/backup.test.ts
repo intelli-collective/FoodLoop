@@ -1,60 +1,47 @@
-import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { canPickup, summary } from '../../src/domain/selectors'
+import { describe, expect, test } from 'vitest'
 import Recipient from '../../src/features/recipient'
+import { canPickup, summary } from '../../src/domain/selectors'
 import { ready, send } from '../helpers'
+import { noop, text } from '../screen'
 
-describe('Recipient self-collection, awaiting and failed backup states (R2b, R2w, R2x)', () => {
-  it('renders R2b backup plan with sample morning collection window and cutoff when window closes', () => {
-    const windowClosed = send(ready, 'recipient', { type: 'closeDeliveryWindow' })
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: windowClosed, send: () => {} }))
+const view = (batch: typeof ready) => text(createElement(Recipient, { batch, send: noop }))
+const closed = send(ready, 'recipient', { type: 'closeDeliveryWindow' })
+const pending = send(closed, 'recipient', { type: 'requestBackupCollection' })
 
-    expect(html).toContain('R2b · Backup plan')
-    expect(html).toContain('Collect by 7:30 am · Good until 8:00 am · never extended')
-    expect(html).toContain('Confirm · we&#x27;ll collect by 7:30 am')
+describe('Recipient self-collection, awaiting and failed backup states', () => {
+  test('shows the backup plan with its collection window when the window closes', () => {
+    const copy = view(closed)
+    expect(copy).toContain('Backup plan')
+    expect(copy).toContain('Collect by 7:30 am')
+    expect(copy).toContain('Good until 8:00 am · never extended')
+    expect(copy).toContain('Confirm · we’ll collect by 7:30 am')
   })
 
-  it('renders R2w awaiting collection, keeps custody at the hotel, and blocks volunteer pickup', () => {
-    const windowClosed = send(ready, 'recipient', { type: 'closeDeliveryWindow' })
-    const pending = send(windowClosed, 'recipient', { type: 'requestBackupCollection' })
-
+  test('awaiting collection keeps custody at the hotel and blocks volunteer pickup', () => {
     expect(canPickup(pending)).toBe(false)
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: pending, send: () => {} }))
-    expect(html).toContain('R2w · Awaiting collection')
-    expect(html).toContain('Custody stays with Harbourview Hotel (donor) until handover')
-    expect(html).toContain('None · no volunteer run')
+    const copy = view(pending)
+    expect(copy).toContain('Awaiting collection')
+    expect(copy).toContain('Harbourline Hotel (donor) until handover')
+    expect(copy).toContain('None · no volunteer run')
   })
 
-  it('renders R2x not donated with zero delivery and zero volunteer credit change on failed backup', () => {
-    const windowClosed = send(ready, 'recipient', { type: 'closeDeliveryWindow' })
-    const pending = send(windowClosed, 'recipient', { type: 'requestBackupCollection' })
+  test('a failed backup is not donated, with no delivery or volunteer credit', () => {
     const failed = send(pending, 'recipient', { type: 'finishBackupCollection', outcome: 'failed' })
-    const s = summary(failed)
-
-    expect(s.received).toBeNull()
-    expect(s.mission).toBe(5)
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: failed, send: () => {} }))
-    expect(html).toContain('R2x · Not donated')
-    expect(html).toContain('Not donated · retained by the hotel')
-    expect(html).toContain('0 items delivered')
-    expect(html).toContain('No run · no credit change')
+    expect(summary(failed)).toMatchObject({ received: null, mission: 5 })
+    const copy = view(failed)
+    for (const part of ['Not donated · retained by the hotel', '0 items', 'No run · no credit change']) {
+      expect(copy).toContain(part)
+    }
   })
 
-  it('prevents volunteer pickup and keeps mission at 5 when backup collection succeeds', () => {
-    const windowClosed = send(ready, 'recipient', { type: 'closeDeliveryWindow' })
-    const pending = send(windowClosed, 'recipient', { type: 'requestBackupCollection' })
+  test('a successful backup collection keeps the mission at 5 and blocks pickup', () => {
     const collected = send(pending, 'recipient', { type: 'finishBackupCollection', outcome: 'collected' })
-    const s = summary(collected)
-
     expect(collected.phase).toBe('received')
     expect(canPickup(collected)).toBe(false)
-    expect(s.mission).toBe(5)
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: collected, send: () => {} }))
-    expect(html).toContain('Backup collected')
-    expect(html).toContain('no volunteer run credit applies')
+    expect(summary(collected).mission).toBe(5)
+    const copy = view(collected)
+    expect(copy).toContain('Collected by you')
+    expect(copy).toContain('no run credit applies')
   })
 })

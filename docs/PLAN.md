@@ -21,7 +21,7 @@ Additionally each member owns `docs/team/M#.md` and their own `src/assets/<scope
 
 **Target a 6 pm Colombo design freeze.** The final product for this round is the integrated, phone-ready frontend with simulated services and the [release materials](RELEASE.md). The official submission deadline recorded in the brief is 11:59 pm. Times below are targets. A missed check stays open.
 
-Main at `f9694a4` includes the planning journey from PR #1. The S0–S2 implementation and shared workspace at `9d9cd65` need review and integration. The current shell still intercepts planning phases in `PlanningStep`. M1 must let each feature render its own boards as they land. The typed [commands](../src/domain/batch.ts) already include planning despite the older proposed-extension text in [the contract](CONTRACT.md).
+Main at `f9694a4` includes the planning journey from PR #1. The S0–S2 implementation and shared workspace at `9d9cd65` need review and integration. (Superseded on 14 December: each role now renders every phase itself. See the contract.) The typed [commands](../src/domain/batch.ts) already include planning despite the older proposed-extension text in [the contract](CONTRACT.md).
 
 | Colombo time | M1 · shared | M2 · hotel | M3 · kitchen | M4 · transport |
 |---|---|---|---|---|

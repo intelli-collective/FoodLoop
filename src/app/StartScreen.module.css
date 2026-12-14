@@ -1,5 +1,5 @@
 .screen {
-  max-width: 31rem;
+  max-width: 27rem;
   min-height: 100svh;
   margin-inline: auto;
   color: var(--ink);
@@ -52,6 +52,8 @@
 }
 .language { background: #ffffff14; color: white; border: 1px solid #ffffff2e; padding: 7px 12px; }
 .headerLink, .lightLink {
+  background: none;
+  border: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -130,6 +132,9 @@
 .location::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--signal); }
 .welcomeActions { display: grid; gap: 10px; padding: 22px; }
 .primary {
+  width: 100%;
+  border: 0;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -159,7 +164,7 @@
 .intro p { font-size: .875rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
 .roleCards, .exceptions ul { list-style: none; margin: 0; padding: 0; }
 .roleCards { display: grid; gap: 14px; }
-.roleCards button, .exceptions {
+.roleCards a, .exceptions {
   width: 100%;
   background: white;
   color: var(--ink);
@@ -167,19 +172,21 @@
   border-radius: 20px;
   box-shadow: 0 1px 2px #0f1a150a, 0 14px 32px -18px #0f1a1529;
 }
-.roleCards button {
+.roleCards a {
   display: flex;
+  font-weight: 400;
   gap: 14px;
   align-items: center;
   padding: 14px;
   text-align: left;
 }
-.roleCards button:hover { border-color: var(--forest); }
+.roleCards a:hover { border-color: var(--forest); }
 .roleCardCopy { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .roleCardCopy b { font-weight: 620; }
 .roleCardCopy span { color: var(--muted); font-size: .8125rem; font-weight: 400; }
-.roleCards button > svg { color: var(--muted); }
+.roleCards a > svg { color: var(--muted); }
 .sms {
+  font-weight: 560;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -194,8 +201,6 @@
   font-size: .9375rem;
   font-weight: 560;
 }
-.sms:disabled { color: var(--muted); }
-.sms small { display: block; font-weight: 400; }
 .screen[data-screen="guide"] .sms { min-height: 48px; }
 .journey { display: grid; gap: 10px; padding: 14px; border-radius: 22px; background: var(--forest); color: #e6f2ea; }
 .journey h2, .exceptions h2 { font-size: .75rem; font-weight: 550; color: var(--muted); }
@@ -204,7 +209,10 @@
 .exceptions { padding: 12px 14px; }
 .exceptions ul { margin-top: 4px; }
 .exceptions li + li { border-top: 1px solid #0f1a1512; }
-.exceptions summary, .unavailable {
+.exceptions li button {
+  width: 100%;
+  background: none;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -213,13 +221,8 @@
   font-size: .875rem;
   font-weight: 560;
 }
-.exceptions summary { list-style: none; cursor: pointer; }
-.unavailable { min-height: 39px; }
-.exceptions summary::-webkit-details-marker { display: none; }
-.exceptions summary span, .unavailable span { flex: 1; }
-.exceptions summary small, .unavailable small { color: var(--muted); font-size: .75rem; text-align: end; }
-.exceptions details[open] svg { transform: rotate(90deg); }
-.exceptions details p { padding-bottom: 10px; font-size: .8125rem; color: var(--muted); }
+.exceptions li button span { flex: 1; }
+.exceptions li button small { color: var(--muted); font-size: .75rem; }
 .disclosure { display: flex; align-items: baseline; gap: 8px; font-size: .75rem; color: var(--muted); }
 .disclosure svg { align-self: start; margin-top: 1px; color: var(--forest); }
-.shortcut { color: var(--forest); justify-self: center; min-height: 44px; font-size: .875rem; text-align: center; }
+.shortcut { background: none; border: 0; color: var(--forest); justify-self: center; min-height: 44px; font-size: .875rem; text-align: center; }

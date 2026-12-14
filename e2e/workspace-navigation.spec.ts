@@ -1,33 +1,28 @@
 import { expect, test } from '@playwright/test'
+import { open, review, stored } from './states'
 
-test('workspace keyboard navigation, Back and reset keep English and predictable focus', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/#/recipient')
-  await page.addStyleTag({ content: 'html { font-size: 200%; }' })
-  await expect(page).toHaveTitle('Recipient workspace · FoodLoop')
+test('keyboard navigation and Back keep the batch and move focus to the new screen', async ({ page }) => {
+  await open(page, review, '/recipient')
+  await expect(page).toHaveTitle('Recipient · FoodLoop')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
-  await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Skip to workspace' })).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('main', { name: 'Recipient workspace' })).toBeFocused()
-
-  await page.getByRole('button', { name: /Take 20/ }).press('Enter')
-  const storage = () => page.evaluate(() => sessionStorage.getItem('foodloop:v1:214'))
-  const approval = await storage()
+  await page.getByRole('button', { name: /Take 20 rolls/ }).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Accept 50 items?' })).toBeFocused()
+  await page.getByRole('button', { name: 'Accept 50 items' }).press('Enter')
+  const approval = await stored(page)
   expect(approval).toContain('approve')
 
-  await page.getByRole('link', { name: 'Volunteer', exact: true }).press('Enter')
-  await expect(page).toHaveTitle('Volunteer workspace · FoodLoop')
-  await expect(page.getByRole('heading', { name: 'Tonight’s handover' })).toBeFocused()
+  await page.getByRole('link', { name: 'Profile' }).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Profile', exact: true })).toBeFocused()
+  await page.getByRole('link', { name: 'Switch role' }).press('Enter')
+  await page.getByRole('link', { name: /^Volunteer\b/ }).press('Enter')
+  await expect(page).toHaveTitle('Volunteer · FoodLoop')
+  await expect(page.getByRole('heading', { name: 'Load changed. Still wait.' })).toBeFocused()
   await page.goBack()
-  await expect(page).toHaveTitle('Recipient workspace · FoodLoop')
-  expect(await storage()).toBe(approval)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await expect(page).toHaveTitle('Choose a role · FoodLoop')
+  expect(await stored(page)).toBe(approval)
 
-  await page.getByRole('button', { name: 'Reset demo' }).press('Enter')
-  await expect(page.getByRole('main', { name: 'Recipient workspace' })).toBeFocused()
-  await expect(page.getByRole('heading', { name: 'Kitchen review' })).toBeVisible()
-  await expect.poll(storage).toBe('[]')
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('button', { name: 'Start tonight over' }).press('Enter')
+  await expect(page.getByRole('heading', { name: /Good food/ })).toBeFocused()
+  await expect.poll(() => stored(page)).not.toContain('approve')
 })

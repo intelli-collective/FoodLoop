@@ -2,9 +2,9 @@
 
 ## Automated baseline
 
-Run `npm run check` and `npm run test:e2e` from the root. Install Chromium first per [README](../README.md). Unit tests exercise the reducer, derived numbers and replay. Chromium tests use a 390 × 844 default and selected 320, 360 and 390 px width checks. A passing suite covers the starter only.
+Run `npm run check` and `npm run test:e2e` from the root. Install Chromium first per [README](../README.md). Unit tests exercise the reducer, derived numbers and replay. Chromium tests use a 390 × 844 default and selected 320, 360 and 390 px width checks. Each V5 board is also loaded at 390, 360 and 320 px and at 320 px with a 200% root font size. That is not the same as browser zoom, a physical phone or assistive technology.
 
-| Scenario | Expected behavior | Starter coverage |
+| Scenario | Expected behavior | Automated coverage |
 |---|---|---|
 | Reduced capacity | 54 counted, 50 approved, four retained. Wait until release | Unit and cross-role browser |
 | Missing roll | 49 received, one unresolved, about 44 equivalents. Reload and reset work | Unit and cross-role browser |
@@ -12,7 +12,8 @@ Run `npm run check` and `npm run test:e2e` from the root. Install Chromium first
 | Two distinct scans | Duplicates cannot substitute for the second bag | Unit and pickup gate in browser |
 | Full 54, clean receipt, damage | Full approval, clean 50, or 30 accepted with 20 unresolved in reduced branch | Unit and browser paths |
 | Restore | Legal actions replay, corrupt events restart | Unit and normal browser reload |
-| Pre-count, transport alternatives, declarations, recognition views, language and inclusion | See below | Follow-up work |
+| Pre-count, transport alternatives, declarations, recognition views | See below | Unit and browser paths |
+| Language and inclusion on a real device | See below | Not automated |
 
 ## Full prototype release gates
 

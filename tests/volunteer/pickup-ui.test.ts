@@ -1,39 +1,37 @@
-import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, test } from 'vitest'
 import Volunteer from '../../src/features/volunteer'
+import { Go, Scan } from '../../src/features/volunteer/Pickup'
 import { both, carrying, first, released, send } from '../helpers'
+import { disabled, markup, noop, text } from '../screen'
 
-describe('Volunteer Go, two bag scans and custody UI (V3, V4, V4b, V4c)', () => {
-  it('renders V3 simulated directions and V4 bag identifiers with Confirm pickup disabled before 2 scans', () => {
-    const html0 = renderToStaticMarkup(createElement(Volunteer, { batch: released, send: () => {} }))
-    expect(html0).toContain('V3/V4 · 0 of 2 scanned')
-    expect(html0).toContain('simulated directions')
-    expect(html0).toContain('Turn right onto Galle Road')
-    expect(html0).toContain('Bag 1 · #214-1')
-    expect(html0).toContain('Bag 2 · #214-2')
-    expect(html0).toContain('disabled=""')
+const props = (batch: typeof carrying) => ({ batch, send: noop, go: noop })
 
-    const dup = send(first, 'volunteer', { type: 'scan', id: '214-1' })
-    const html1 = renderToStaticMarkup(createElement(Volunteer, { batch: dup, send: () => {} }))
-    expect(html1).toContain('V3/V4 · 1 of 2 scanned')
-    expect(html1).toContain('Verified · bag 1')
-    expect(html1).toContain('Simulate scan · bag 2')
+describe('Volunteer Go, two bag scans and custody', () => {
+  test('shows directions first, then both bags with no pickup before two scans', () => {
+    const go = text(createElement(Go, props(released)))
+    expect(go).toContain('Turn right onto Galle Road')
+    expect(go).toContain('Calls are simulated.')
+    const scan = text(createElement(Scan, props(released)))
+    for (const part of ['Simulated scan', '0 of 2 scanned', 'Bag 1', 'Bag 2', 'Scan bag 1']) expect(scan).toContain(part)
+    expect(scan).not.toContain('Confirm pickup of 2 bags')
+    const one = text(createElement(Volunteer, { batch: send(first, 'volunteer', { type: 'scan', id: '214-1' }), send: noop }))
+    expect(one).toContain('1 of 2 scanned')
+    expect(one).toContain('Scan bag 2')
   })
 
-  it('renders V4b when both distinct bag IDs are scanned and enables Confirm pickup', () => {
-    const html = renderToStaticMarkup(createElement(Volunteer, { batch: both, send: () => {} }))
-    expect(html).toContain('V4b · 2 of 2 scanned')
+  test('enables Confirm pickup once both distinct bags are scanned', () => {
+    const html = markup(createElement(Volunteer, { batch: both, send: noop }))
+    expect(html).toContain('2 of 2 scanned')
     expect(html).toContain('Both labels match this release')
-    expect(html).toContain('Verified · bag 1')
-    expect(html).toContain('Verified · bag 2')
+    expect(html).toContain('Confirm pickup of 2 bags')
+    expect(disabled(html, 'Confirm pickup')).toBe(false)
   })
 
-  it('renders V4c carrying custody confirmation after pickup', () => {
-    const html = renderToStaticMarkup(createElement(Volunteer, { batch: carrying, send: () => {} }))
-    expect(html).toContain('V4c · Carrying')
-    expect(html).toContain('You have 2 bags')
-    expect(html).toContain('You are responsible until the recipient confirms.')
-    expect(html).toContain('simulated relay')
+  test('confirms custody after pickup', () => {
+    const copy = text(createElement(Volunteer, { batch: carrying, send: noop }))
+    expect(copy).toContain('You have 2 bags')
+    expect(copy).toContain('You are responsible until the recipient confirms.')
+    expect(copy).toContain('simulated relay')
   })
 })

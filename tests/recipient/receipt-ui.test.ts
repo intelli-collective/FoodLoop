@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { summary } from '../../src/domain/selectors'
+import { describe, expect, test } from 'vitest'
 import Recipient from '../../src/features/recipient'
+import { Mismatch, Receive } from '../../src/features/recipient/Delivery'
+import { summary } from '../../src/domain/selectors'
 import { initialBatch } from '../../src/scenarios/initial'
 import { carrying, send } from '../helpers'
+import { noop, text } from '../screen'
 
 function carryingFull() {
   const ready = send(initialBatch, 'recipient', { type: 'approve', rolls: 24 })
@@ -13,44 +14,29 @@ function carryingFull() {
   const both = send(first, 'volunteer', { type: 'scan', id: '214-2' })
   return send(both, 'volunteer', { type: 'pickup' })
 }
+const view = (batch: typeof carrying) => text(createElement(Recipient, { batch, send: noop }))
 
-describe('Recipient receipt, mismatch and partial confirmation (R3, R3m, R3n, R3b)', () => {
-  it('renders R3 door-side joint count with bags, allergens, and discrepancy triggers', () => {
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: carrying, send: () => {} }))
-
-    expect(html).toContain('R3 · Receive')
-    expect(html).toContain('Bag 1 · 30 pastries')
-    expect(html).toContain('Bag 2 · 20 rolls')
-    expect(html).toContain('Accept all 50')
-    expect(html).toContain('One roll missing · accept 49')
-    expect(html).toContain('Count is different')
-    expect(html).toContain('Bag 2 damaged · set aside 20 rolls')
+describe('Recipient receipt, mismatch and partial confirmation', () => {
+  test('counts together at the door with bags, allergens and discrepancy choices', () => {
+    const props = { batch: carrying, send: noop, go: noop }
+    const copy = text(createElement(Receive, props))
+    for (const part of ['Bag 1 · 30 pastries', 'Bag 2 · 20 rolls', 'Accept all 50', 'Count is different',
+      'Problem or refuse', 'contain wheat, sesame']) expect(copy).toContain(part)
+    expect(text(createElement(Mismatch, props))).toContain('Record 49 received · 1 missing')
   })
 
-  it('renders R3b clean receipt for 50 items and 54 items', () => {
-    const clean50 = send(carrying, 'recipient', { type: 'receive', outcome: 'all' })
-    const html50 = renderToStaticMarkup(createElement(Recipient, { batch: clean50, send: () => {} }))
-    expect(html50).toContain('R3b · Received')
-    expect(html50).toContain('50 accepted · service pending')
-
-    const clean54 = send(carryingFull(), 'recipient', { type: 'receive', outcome: 'all' })
-    const html54 = renderToStaticMarkup(createElement(Recipient, { batch: clean54, send: () => {} }))
-    expect(html54).toContain('R3b · Received')
-    expect(html54).toContain('54 accepted · service pending')
+  test('shows a clean receipt for 50 and 54 items', () => {
+    expect(view(send(carrying, 'recipient', { type: 'receive', outcome: 'all' }))).toContain('50 received · service pending')
+    expect(view(send(carryingFull(), 'recipient', { type: 'receive', outcome: 'all' }))).toContain('54 received · service pending')
   })
 
-  it('renders R3n partial receipt for 49 received plus 1 unresolved and keeps one receipt on repeat send', () => {
+  test('shows 49 received plus 1 unresolved and keeps one receipt on a repeat send', () => {
     const partial = send(carrying, 'recipient', { type: 'receive', outcome: 'missingRoll' })
-    const secondTap = send(partial, 'recipient', { type: 'receive', outcome: 'missingRoll' })
-    const s = summary(secondTap)
-
-    expect(s.received).toBe(49)
-    expect(s.unresolved).toBe(1)
-
-    const html = renderToStaticMarkup(createElement(Recipient, { batch: secondTap, send: () => {} }))
-    expect(html).toContain('R3n · Partial receipt')
-    expect(html).toContain('49 accepted · 1 unresolved')
-    expect(html).toContain('Discrepancy follow-up')
-    expect(html).toContain('One receipt recorded')
+    const again = send(partial, 'recipient', { type: 'receive', outcome: 'missingRoll' })
+    expect(again).toBe(partial)
+    expect(summary(again)).toMatchObject({ received: 49, unresolved: 1 })
+    const copy = view(again)
+    expect(copy).toContain('49 received · 1 roll unresolved')
+    expect(copy).toContain('Nuwan checks the hotel count by 9:00 am')
   })
 })
