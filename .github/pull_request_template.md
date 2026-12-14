@@ -1,3 +1,9 @@
+## Related issues
+
+Closes #ISSUE_NUMBER
+
+<!-- Replace the placeholder with the GitHub issue number. Add a separate Closes #ISSUE_NUMBER line for each issue this PR fully resolves. Put work that is still in progress under Scope and integration. -->
+
 ## User outcome
 
 Which role, V5 board IDs and workflow transition does this change affect?
@@ -18,6 +24,7 @@ Which role, V5 board IDs and workflow transition does this change affect?
 ## Checklist
 
 - [ ] Branch and PR title follow CONTRIBUTING.md.
+- [ ] Each issue resolved by this PR has a closing reference above.
 - [ ] No duplicate business state, unreviewed shared edits or real personal data.
 - [ ] The role-specific handoff is current.
 - [ ] Reviewer can reproduce this change from the stated starting point.
