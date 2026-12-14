@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Quantity } from '../../domain/batch'
 import { canRelease, canSubmitCount, summary, total } from '../../domain/selectors'
 import { simulatedCount } from '../../scenarios/planning'
@@ -13,29 +13,76 @@ import s from './donor.module.css'
 
 const home = viewPath('donor')
 
-export function Count({ batch: b, send, go }: DonorProps) {
-  const counted: Quantity = b.phase === 'count' ? b.counted : simulatedCount
-  const record = () => b.phase === 'reserved' && send({ type: 'confirmCount', counted })
+// The kitchen reserved up to these amounts, so a count cannot offer more.
+const reserved = { pastries: 30, rolls: 25 } as const
+
+const clamp = (text: string, max: number) => Math.min(max, Math.max(1, Math.round(Number(text)) || 1))
+
+function Quantity({ label, text, max, onChange }: {
+  label: string; text: string; max: number; onChange: (text: string) => void
+}) {
+  const value = clamp(text, max)
   return (
-    <Screen role="donor" footer={<>
+    <span className={s.stepper}>
+      <button type="button" aria-label={`Fewer ${label}`} disabled={value <= 1}
+        onClick={() => onChange(String(value - 1))}><Icon name="minus" size={16} /></button>
+      <input type="number" inputMode="numeric" min={1} max={max} aria-label={`Number of ${label}`} value={text}
+        onChange={e => onChange(e.target.value)} onBlur={() => onChange(String(value))} />
+      <button type="button" aria-label={`More ${label}`} disabled={value >= max}
+        onClick={() => onChange(String(value + 1))}>+</button>
+    </span>
+  )
+}
+
+const canCorrect = (b: DonorProps['batch']) => !!b.planning && !b.paused &&
+  (b.phase === 'count' || b.phase === 'review' || b.phase === 'ready') &&
+  b.transportRecovery !== 'backupPending' && b.transportRecovery !== 'backupFailed'
+
+function CorrectLink({ batch: b, go }: Pick<DonorProps, 'batch' | 'go'>) {
+  return canCorrect(b) ? <TextLink onClick={() => go('correct')}>Correct the count</TextLink> : null
+}
+
+export function Count({ batch: b, send, go, correcting = false }: DonorProps & { correcting?: boolean }) {
+  const first = b.phase === 'reserved'
+  const editable = first || correcting
+  const start = first ? simulatedCount : b.counted
+  const [draft, setDraft] = useState({ pastries: String(start.pastries), rolls: String(start.rolls) })
+  const counted: Quantity = editable
+    ? { pastries: clamp(draft.pastries, reserved.pastries), rolls: clamp(draft.rolls, reserved.rolls) }
+    : b.counted
+  const changed = counted.pastries !== b.counted.pastries || counted.rolls !== b.counted.rolls
+  const record = () => first && send({ type: 'confirmCount', counted })
+  const amount = (item: keyof Quantity) => editable
+    ? <Quantity label={item} text={draft[item]} max={reserved[item]} onChange={text => setDraft({ ...draft, [item]: text })} />
+    : b.counted[item]
+  return (
+    <Screen role="donor" footer={correcting ? <>
+      <Button icon="check" disabled={!changed} onClick={() => { send({ type: 'reviseCount', counted }); go() }}>
+        Save corrected count
+      </Button>
+      <TextLink onClick={() => go()}>Keep {total(b.counted)} items</TextLink>
+    </> : <>
       <Button icon="shield" onClick={() => { record(); go('declare-pastries') }}>Review declarations</Button>
       <TextLink onClick={() => { record(); send({ type: 'pause' }) }}>Pause this batch</TextLink>
     </>}>
-      <TopBar role="donor" title="Final count" back={home} />
-      <Hero tone="ink" chip="Final count" title="What’s left tonight?" art={['croissant', 'roll']}>
-        Counted by Nuwan at 9:40 pm · fixed in this demo
+      <TopBar role="donor" title={correcting ? 'Correct the count' : 'Final count'} back={home} />
+      <Hero tone="ink" chip={correcting ? 'Correction' : 'Final count'} title="What’s left tonight?" art={['croissant', 'roll']}>
+        {editable ? 'Set what is left, up to what the kitchen reserved' : 'Counted by Nuwan at 9:40 pm'}
       </Hero>
       <Card>
-        <FoodRow food="croissant" title="Pastries" sub="Estimate 20–30" count={counted.pastries} />
+        <FoodRow food="croissant" title="Pastries" sub="Estimate 20–30" count={amount('pastries')} />
         <div className={s.divider} />
-        <FoodRow food="roll" title="Rolls" sub="Estimate 15–25" count={counted.rolls} />
-        <div className={s.totalLine}><span>Counted</span><b>{total(counted)} items</b></div>
+        <FoodRow food="roll" title="Rolls" sub="Estimate 15–25" count={amount('rolls')} />
+        <div className={s.totalLine} role="status"><span>Counted</span><b>{total(counted)} items</b></div>
       </Card>
+      {correcting && <Note>A changed count needs both declarations, a new volunteer hold and the kitchen’s approval again.</Note>}
+      {!first && !correcting && <CorrectLink batch={b} go={go} />}
       <SectionLabel>Before release</SectionLabel>
       <Facts tint="peach" rows={[
         ['camera', 'Food photos', '2 taken · bag photo optional'],
         ['clock', 'Good until 8:00 am, Wed 9 Dec', 'Set by Chef Ruwan · never extended'],
-        ['shield', 'Item declarations', '2 of 2 to review · Chef Ruwan', () => { record(); go('declare-pastries') }],
+        ['shield', 'Item declarations', '2 of 2 to review · Chef Ruwan',
+          correcting ? undefined : () => { record(); go('declare-pastries') }],
       ]} />
     </Screen>
   )
@@ -138,7 +185,7 @@ export function OnHold({ batch: b, go }: DonorProps) {
   )
 }
 
-export function Verified({ batch: b, send }: DonorProps) {
+export function Verified({ batch: b, send, go }: DonorProps) {
   const sent = b.phase === 'review'
   return (
     <Screen role="donor" footer={
@@ -166,6 +213,7 @@ export function Verified({ batch: b, send }: DonorProps) {
           sub="2 taken · bag photo skipped (optional)" end={<Pill>Done</Pill>} />
         <Row lead={<IconTile icon="clock" tint="mint" />} title="Good until 8:00 am, Wed 9 Dec" sub="Chef Ruwan · never extended" />
       </Card>
+      <CorrectLink batch={b} go={go} />
       <Note icon="spark">Next: Mrs Kamala checks the final count. Nothing leaves until she accepts and you release.</Note>
     </Screen>
   )
@@ -178,7 +226,7 @@ const bags = (q: Quantity) => (
   </div>
 )
 
-export function Release({ batch: b, send }: DonorProps) {
+export function Release({ batch: b, send, go }: DonorProps) {
   const sum = summary(b)
   const approved = b.approved!
   const blocked = !b.assigned ? 'No volunteer transport is assigned.'
@@ -192,6 +240,7 @@ export function Release({ batch: b, send }: DonorProps) {
         Release {sum.approved} items to Sanduni
       </Button>
       <TextLink onClick={() => send({ type: 'pause' })}>Pause release</TextLink>
+      <CorrectLink batch={b} go={go} />
     </>}>
       <TopBar role="donor" title="Release" back={viewPath('donor', 'history')} />
       <Callout icon="crew">

@@ -10,7 +10,7 @@ export default function Recipient(props: RoleProps) {
   const p = { ...props, go }
   const inTransit = b.phase === 'released' || b.phase === 'carrying'
 
-  if (view === 'sms') return <Sms />
+  if (view === 'sms') return <Sms {...p} />
   if (view === 'profile') return <Profile />
   if (view === 'guests') return <Guests {...p} />
   if (view === 'shared') return <Shared {...p} />

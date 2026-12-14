@@ -1,4 +1,4 @@
-import { canPrepareGuestNotice } from '../../domain/selectors'
+import { canPrepareGuestNotice, total } from '../../domain/selectors'
 import { Icon } from '../../ui/icons'
 import {
   Button, Card, Facts, Hero, Note, PageHead, ProfileHero, Screen, SectionLabel, TopBar,
@@ -17,7 +17,7 @@ export function Profile() {
       <SectionLabel>Receiving</SectionLabel>
       <Facts tint="mint" rows={[
         ['clock', 'Usual receiving window', '10:15–11:00 pm · side door'],
-        ['bag', 'Storage', 'Shelf for about 30 pastries and 20 rolls · one fridge'],
+        ['bag', 'Storage', 'Shelf for about 30 pastries and 20 rolls · 25 tonight with a spare shelf (sample)'],
         ['heart', 'Food we accept', 'Vegetarian · eggs are fine'],
       ]} />
       <SectionLabel>If no volunteer comes</SectionLabel>
@@ -52,7 +52,7 @@ export function Guests({ batch: b, send, go }: RecipientProps) {
         <p className={s.lang}>English</p>
         <p className={s.notice}>
           Free bakery food at breakfast, 7:30 am, side door.
-          {!!got?.pastries && ' Pastries contain wheat, milk, egg and may contain nuts, soy, sesame.'}
+          {!!got?.pastries && ' Pastries contain wheat, milk, egg and may contain tree nuts, peanuts, soy, sesame.'}
           {!!got?.rolls && ' Rolls contain wheat, sesame.'} Ask staff about allergens.
         </p>
       </Card>
@@ -82,11 +82,13 @@ export function Shared({ batch: b, send, go }: RecipientProps) {
   )
 }
 
-export function Sms() {
+export function Sms({ batch: b }: Pick<RecipientProps, 'batch'>) {
+  const counted = total(b.counted) ? b.counted : { pastries: 30, rolls: 24 }
+  const sent = total(b.approved) || 50
   const messages = [
     ['1 · Plan', '5:00 pm', '#214 Harbourline offers up to 30 pastries + 25 rolls tonight. Arrive 10:15–11:00 pm. Reply 1 YES, 2 LESS, 3 NO, 9 HELP', '2 LESS → a person calls to set a lower limit. 3 NO needs no reason.'],
-    ['2 · Change', '9:45 pm', '#214 FINAL 30 pastries + 24 rolls, good until 8am. Reply 1 all 54, 2 call me to change, 3 NO', 'Replies only count for this stage and batch.'],
-    ['3 · Received', 'after arrival', '#214 Volunteer has 50 items. AFTER counting reply R50, or R + the number counted, or 9 HELP', 'An old reply (like “1” from 5 pm) can never confirm receipt.'],
+    ['2 · Change', '9:45 pm', `#214 FINAL ${counted.pastries} pastries + ${counted.rolls} rolls, good until 8am. Reply 1 all ${total(counted)}, 2 call me to change, 3 NO`, 'Replies only count for this stage and batch.'],
+    ['3 · Received', 'after arrival', `#214 Volunteer has ${sent} items. AFTER counting reply R${sent}, or R + the number counted, or 9 HELP`, 'An old reply (like “1” from 5 pm) can never confirm receipt.'],
   ]
   return (
     <Screen>

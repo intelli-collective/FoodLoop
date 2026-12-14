@@ -33,6 +33,10 @@ export default function Donor(props: RoleProps) {
     return view === 'expired' ? <BackupPending {...p} /> : <FindingVolunteer {...p} />
   }
 
+  if (view === 'correct' && (b.phase === 'count' || b.phase === 'review' || b.phase === 'ready')) {
+    return <Count key="correct" {...p} correcting />
+  }
+
   if (b.phase === 'count') {
     if (view === 'declare-pastries' || view === 'declare-rolls') return <Declarations {...p} item={view === 'declare-rolls' ? 'rolls' : 'pastries'} />
     if (b.declarations?.rolls === 'unknown' && view !== 'count') return <OnHold {...p} />

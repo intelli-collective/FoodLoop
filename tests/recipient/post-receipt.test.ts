@@ -46,7 +46,8 @@ describe('Recipient optional thanks, SMS mode and guest notices', () => {
   })
 
   test('labels SMS mode as simulated and stage-guarded', () => {
-    const copy = text(createElement(Sms))
+    const copy = text(createElement(Sms, props(carrying)))
+    expect(copy).toContain('Volunteer has 50 items')
     for (const part of ['Same decisions by text', 'Simulated; nothing is sent.', '1 · Plan', '2 · Change',
       '3 · Received', 'can never confirm receipt']) expect(copy).toContain(part)
   })

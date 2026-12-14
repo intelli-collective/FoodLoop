@@ -130,9 +130,11 @@ export function Review({ batch: b, send, go }: RecipientProps) {
       <h2 className={s.question}>How much can you take now?</h2>
       <Choice icon="bag" tint="mint" title={`Take all ${all}`} sub={`${b.counted.pastries} pastries + ${b.counted.rolls} rolls`}
         disabled={!canApprove(b, b.counted.rolls)} onClick={() => send({ type: 'approve', rolls: b.counted.rolls })} />
-      <Choice icon="minus" tint="amber" title={`Take ${less} rolls (${b.counted.pastries + less} total)`}
-        sub={`Keep pastries at ${b.counted.pastries} · ${b.counted.rolls - less} rolls stay at the hotel`}
-        disabled={!canApprove(b, less)} onClick={() => go('take50')} />
+      {less < b.counted.rolls && (
+        <Choice icon="minus" tint="amber" title={`Take ${less} rolls (${b.counted.pastries + less} total)`}
+          sub={`Keep pastries at ${b.counted.pastries} · ${b.counted.rolls - less} rolls stay at the hotel`}
+          disabled={!canApprove(b, less)} onClick={() => go('take50')} />
+      )}
       <Choice icon="clock" tint="peach" title="We close early tonight" sub="Rechecks the arrival time"
         disabled={!b.windowFits} onClick={() => send({ type: 'closeDeliveryWindow' })} />
       <Choice icon="chevronLeft" tint="plain" title="Withdraw" sub="No reason needed" disabled={b.paused} onClick={() => send({ type: 'decline' })} />

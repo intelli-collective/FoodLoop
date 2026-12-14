@@ -22,7 +22,7 @@ This minimal example illustrates the boundary. Show users the blocking reason in
 
 A new visit starts a guided session at the 5 pm estimate. The reviewer guide's exception links ([guide.ts](../src/app/guide.ts)) replay legal commands from the start, so they replace the current session and cannot reach a state the guards forbid. **Start tonight over** on the role screen resets it. SMS mode is a preview only; no text is sent.
 
-The screens do not offer `reviseCount`. The command remains in the domain and its tests.
+The donor count screen sends the entered quantities with `confirmCount`, limited to the 30 pastries and 25 rolls the kitchen reserved. **Correct the count** (`#/donor/correct`) sends `reviseCount` for a planned batch before release.
 
 ## Planning commands
 
