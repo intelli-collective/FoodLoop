@@ -1,6 +1,9 @@
-.frame { min-height: 100vh; }
+.frame {
+  min-height: 100svh;
+  background: linear-gradient(180deg, #e8f1ec, var(--ground) 340px);
+}
 .topbar {
-  width: min(100%, 68rem);
+  width: min(100%, 40rem);
   margin-inline: auto;
   padding: 12px clamp(16px, 4vw, 32px);
   display: flex;
@@ -19,40 +22,104 @@
   font-size: .875rem;
 }
 .topbar .brand {
-  font-size: 1.55rem;
-  font-weight: 780;
-  letter-spacing: -.065em;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 660;
+  letter-spacing: -.02em;
   text-decoration: none;
+}
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--forest);
+  color: white;
 }
 .topbar button { min-height: 44px; padding: 8px 14px; font-size: .875rem; }
 .shell { margin: 0 auto; padding: 20px clamp(16px, 4vw, 32px) 40px; max-width: 40rem; display: grid; gap: 16px; }
 .label, .shell footer { color: var(--muted); font-size: .875rem; }
 .shell h1 { color: var(--forest); font-size: clamp(1.85rem, 4vw, 2.4rem); letter-spacing: -.045em; line-height: 1.08; overflow-wrap: anywhere; }
 .intro { display: grid; gap: 8px; }
-.roleNav { display: flex; flex-wrap: wrap; gap: 4px; border-radius: 16px; background: white; padding: 4px; }
+.roleNav { display: flex; flex-wrap: wrap; gap: 4px; border-radius: 20px; background: white; padding: 6px; }
 .roleNav a {
-  flex: 1 1 auto;
+  flex: 1 1 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   text-align: center;
   color: var(--forest);
   min-height: 44px;
-  padding: 12px 8px;
+  padding: 6px 8px;
   font-size: .875rem;
   border-radius: 12px;
   text-decoration: none;
 }
 .roleNav a[aria-current] { background: var(--mint); }
-.summary { background: var(--forest); color: white; border-radius: 22px; padding: 20px; }
-.summary small { color: var(--mint); }
-.summary h2 { margin: 6px 0; letter-spacing: -.035em; }
-.batchMeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+.roleNav [data-role="donor"][aria-current] { background: var(--peach); color: #843907; }
+.roleNav [data-role="volunteer"][aria-current] { background: var(--amber); color: #6a4700; }
+.batchCard {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #0f1a150f;
+  border-radius: 22px;
+  box-shadow: 0 14px 32px -18px #0f1a1529;
+}
+.batchMeta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; color: var(--muted); font-size: .75rem; }
+.sampleBadge, .matchBadge { display: inline-block; padding: 4px 8px; border-radius: 999px; background: var(--ground); }
+.batchStatus { margin: 6px 0 4px; color: var(--forest); font-size: 1.25rem; line-height: 1.2; letter-spacing: -.025em; }
+.batchStatus[data-held="true"] { color: #843907; }
+.batchCounts { font-size: .875rem; }
+.stageTrack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.4rem), 1fr));
+  gap: 8px;
+}
+.stageTrack li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.stageDot { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ground); color: var(--forest); }
+.stageTrack [data-step="current"] { font-weight: 700; color: var(--forest); }
+.stageTrack [data-step="current"] .stageDot { border: 5px solid var(--forest); background: white; }
+.stageTrack [data-step="complete"] .stageDot { background: var(--mint); }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .switch { color: var(--forest); text-align: center; padding: 12px; }
 .headerActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .matches { margin: 0; padding: 0; display: grid; gap: 12px; list-style: none; }
-.forecast { color: var(--forest); font-size: 2.5rem; font-weight: 700; line-height: 1.1; }
-.forecast span { font-size: 1.125rem; }
+.forecastCard { display: grid; gap: 10px; color: white; background: var(--forest); padding: 16px 18px; border-radius: 24px; box-shadow: 0 24px 40px -24px #072a20b3; }
+.forecastHeader, .matchHeading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; }
+.forecastHeader h2 { font-size: 1.05rem; font-weight: 600; }
+.forecastHeader span { color: var(--mint); font-size: .75rem; }
+.forecast { font-size: 2.65rem; font-weight: 670; line-height: 1.12; letter-spacing: -.05em; }
+.forecast span { font-size: 1.125rem; letter-spacing: normal; color: var(--mint); }
+.forecastChart { display: grid; gap: 4px; }
+.chartBars { display: flex; gap: 6px; align-items: flex-end; height: 42px; }
+.chartBars span { flex: 1 1 0; border-radius: 4px 4px 0 0; background: #9ed3b5; }
+.chartBars .projectedBar { border: 1px dashed #cfe6da; background: #cfe6da26; }
+.chartLabels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; color: var(--mint); font-size: .75rem; }
 .shell details summary { cursor: pointer; color: var(--forest); width: fit-content; min-height: 44px; padding-block: 10px; font-weight: 650; }
+.shell .forecastCard details summary { color: white; }
+.forecastCard details p { color: var(--mint); font-size: .875rem; }
+.forecastCard :focus-visible { outline-color: #ffb17f; }
 .matches li { display: grid; gap: 8px; background: var(--ground); border-radius: 16px; padding: 12px; }
 .matches h3 { margin: 0; font-size: 1rem; }
+.matchBadge { background: var(--amber); color: #6a4700; font-size: .75rem; }
+.matchBadge[data-eligible="true"] { background: var(--mint); color: var(--forest); }
 .notice { background: var(--amber); border-radius: 12px; padding: 12px; }
 .declarations { min-width: 0; margin: 0; border: 1px solid var(--muted); border-radius: 16px; padding: 12px; display: grid; gap: 12px; }
 .declarations label { display: grid; gap: 4px; }

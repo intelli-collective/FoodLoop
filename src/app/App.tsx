@@ -1,9 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { roles, type Role, type Phase, type RoleProps } from '../domain/batch'
-import { summary, total } from '../domain/selectors'
 import Donor from '../features/donor'
 import Recipient from '../features/recipient'
 import Volunteer from '../features/volunteer'
+import { V5Icon } from '../ui/V5Icon'
+import { BatchOverview } from './BatchOverview'
 import { PlanningStep } from './PlanningStep'
 import { roleNames, StartScreen, type StartRoute } from './StartScreen'
 import { emptySession, reduceSession, restore, serialize, storageKey } from './session'
@@ -14,11 +15,6 @@ const next: Record<Phase, Role> = {
   estimate: 'donor', offered: 'recipient', reserved: 'volunteer', count: 'donor',
   review: 'recipient', ready: 'donor', released: 'volunteer',
   carrying: 'recipient', received: 'donor', declined: 'donor',
-}
-const status: Record<Phase, string> = {
-  estimate: 'Estimate and match', offered: 'Offer sent', reserved: 'Preparing handover', count: 'Recipe review',
-  review: 'Kitchen review', ready: 'Ready for release', released: 'Pickup authorized',
-  carrying: 'In transit', received: 'Receipt recorded', declined: 'Declined',
 }
 function readRoute(): Role | StartRoute {
   if (location.hash === '#/roles') return 'roles'
@@ -63,16 +59,16 @@ export default function App() {
     onChooseRole={role => start('unassisted', role)} storageWarning={storageWarning} />
 
   const role = route
-  const s = summary(b)
   const View = views[role]
   const planning = b.phase === 'estimate' || b.phase === 'offered' || b.phase === 'reserved' || b.phase === 'count'
+  const showForecastFirst = role === 'donor' && b.phase === 'estimate'
   const send: RoleProps['send'] = command => dispatch({ actor: role, revision: b.revision, command })
 
   return <div className={styles.frame}>
     <header className={styles.topbar}>
-      <a className={styles.brand} href="#/">FoodLoop</a>
+      <a className={styles.brand} href="#/"><span className={styles.brandMark}><V5Icon name="leaf" /></span>FoodLoop</a>
       <div className={styles.headerActions}>
-        <a href="#/guide">Reviewer guide</a>
+        <a href="#/guide" aria-label="Reviewer guide">Guide</a>
         <button className="secondary" onClick={() => {
           dispatch('reset')
           location.hash = started && session.scenario === 'guided' ? '/donor'
@@ -86,19 +82,13 @@ export default function App() {
         <h1 id="screen-title" tabIndex={-1}>{planning ? 'Tonight’s donation' : 'Tonight’s handover'}</h1>
       </div>
       <nav aria-label="Switch role" className={styles.roleNav}>
-        {roles.map(r => <a key={r} aria-current={role === r ? 'page' : undefined} href={'#/' + r}>{roleNames[r]}</a>)}
+        {roles.map(r => <a key={r} data-role={r} aria-current={role === r ? 'page' : undefined} href={'#/' + r}>
+          <V5Icon name={r} size={19} />{roleNames[r]}
+        </a>)}
       </nav>
-      <section className={styles.summary} aria-live="polite">
-        <div className={styles.batchMeta}>
-          <small>Batch #{b.id} · Revision {b.revision}</small>
-          <small>Sample data</small>
-        </div>
-        <h2>{b.paused ? 'Paused' : status[b.phase]}</h2>
-        {(!started || total(b.counted) > 0) &&
-          <div>{total(b.counted)} counted · {b.approved ? s.approved + ' approved' : 'Approval pending'}</div>}
-        {b.receipt && <div>{s.received} received · {s.unresolved} unresolved</div>}
-      </section>
+      {!showForecastFirst && <BatchOverview batch={b} />}
       {planning ? <PlanningStep batch={b} role={role} send={send} /> : <View batch={b} send={send} />}
+      {showForecastFirst && <BatchOverview batch={b} />}
       {session.scenario !== 'unassisted' && suggested !== role &&
         <a className={styles.switch} href={'#/' + suggested}>View as {roleNames[suggested]} →</a>}
       {storageWarning}
