@@ -27,3 +27,16 @@ for (const width of [320, 360]) {
     await checkWidth()
   })
 }
+
+test('an unavailable SMS deep link returns to role selection without changing the batch', async ({ page }) => {
+  await page.goto('/#/guide')
+  await page.getByRole('button', { name: 'Play the full journey' }).click()
+  await expect(page.getByText('35–55 items')).toBeVisible()
+  const storage = () => page.evaluate(() => sessionStorage.getItem('foodloop:v1:214'))
+  const existing = await storage()
+  expect(existing).toContain('guided')
+  await page.goto('/#/recipient/sms')
+  await expect(page.getByRole('heading', { name: 'Who are you in this demo?' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Recipient by SMS/ })).toBeDisabled()
+  expect(await storage()).toBe(existing)
+})

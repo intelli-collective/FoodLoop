@@ -4,6 +4,7 @@ import type { Phase, RoleProps } from '../domain/batch'
 export interface RoleFeature {
   default: ComponentType<RoleProps>
   ownedPhases?: readonly Phase[]
+  SmsEntry?: ComponentType<RoleProps>
 }
 
 const planningPhases: readonly Phase[] = ['estimate', 'offered', 'reserved', 'count']

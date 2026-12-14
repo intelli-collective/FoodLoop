@@ -57,10 +57,14 @@ function WelcomeArtwork() {
   </div>
 }
 
-function SmsUnavailable({ welcomeLabel }: { welcomeLabel: boolean }) {
+function SmsLink({ welcomeLabel, available }: { welcomeLabel: boolean; available: boolean }) {
+  const label = welcomeLabel ? 'No smartphone? Recipient by SMS' : 'SMS-only recipient'
+  if (available) return <a href="#/recipient/sms" className={styles.sms}>
+    <V5Icon name="sms" size={18} />{label}
+  </a>
   return <button className={styles.sms} disabled>
     <V5Icon name="sms" size={18} />
-    <span>{welcomeLabel ? 'No smartphone? Recipient by SMS' : 'SMS-only recipient'}
+    <span>{label}
       <small>Coming later</small>
     </span>
   </button>
@@ -72,9 +76,10 @@ type Props = {
   onChooseRole: (role: Role) => void
   onStartGuide: () => void
   storageWarning?: ReactNode
+  smsAvailable: boolean
 }
 
-export function StartScreen({ route, started, onChooseRole, onStartGuide, storageWarning }: Props) {
+export function StartScreen({ route, started, onChooseRole, onStartGuide, storageWarning, smsAvailable }: Props) {
   return <div className={styles.screen} data-screen={route}>
     <header className={styles.header}>
       <a className={styles.brand} href="#/">
@@ -114,7 +119,7 @@ export function StartScreen({ route, started, onChooseRole, onStartGuide, storag
           </button>
         </li>)}
       </ul>
-      <SmsUnavailable welcomeLabel />
+      <SmsLink welcomeLabel available={smsAvailable} />
       {storageWarning}
     </main>}
 
@@ -144,7 +149,7 @@ export function StartScreen({ route, started, onChooseRole, onStartGuide, storag
           </li>)}
         </ul>
       </section>
-      <SmsUnavailable welcomeLabel={false} />
+      <SmsLink welcomeLabel={false} available={smsAvailable} />
       <p className={styles.disclosure}><V5Icon name="spark" size={15} />
         Simulated: forecast, matching, scans and impact. Use this guide or your browser’s back button to return.
       </p>

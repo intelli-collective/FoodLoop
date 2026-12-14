@@ -179,7 +179,7 @@
 .roleCardCopy b { font-weight: 620; }
 .roleCardCopy span { color: var(--muted); font-size: .8125rem; font-weight: 400; }
 .roleCards button > svg { color: var(--muted); }
-.sms:disabled {
+.sms {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -189,10 +189,12 @@
   border-radius: 16px;
   padding: 6px 12px;
   background: white;
-  color: var(--muted);
+  color: var(--forest);
+  text-decoration: none;
   font-size: .9375rem;
   font-weight: 560;
 }
+.sms:disabled { color: var(--muted); }
 .sms small { display: block; font-weight: 400; }
 .screen[data-screen="guide"] .sms { min-height: 48px; }
 .journey { display: grid; gap: 10px; padding: 14px; border-radius: 22px; background: var(--forest); color: #e6f2ea; }
