@@ -28,6 +28,10 @@ List only the phases the role fully renders. The component receives the current 
 
 This minimal example illustrates the boundary. Show users the blocking reason in the actual UI. [batch.ts](../src/domain/batch.ts) is the authoritative type definition. Keep unsubmitted form input local. Persist accepted quantities and workflow events only through the shared API.
 
+### Optional recipient SMS entry
+
+M3 can export a named `SmsEntry` React component that accepts `RoleProps` from the recipient feature entry. The guide and role chooser then link to `#/recipient/sms`. The shell passes the current batch and dispatches actions as the recipient. Opening the route does not start or reset a session. Until R4 exports the component, both entry controls remain disabled and direct links show role selection. Keep the SMS experience simulated and use the regular workflow guards.
+
 ## Planning commands
 
 The guided and unassisted scenarios start at `estimate`. `batch.planning` carries the fictional inputs for `summarizePlanning`. Planning commands preserve revision 1 in the sample. The shell attaches the selected role and current revision to every deliberate command.

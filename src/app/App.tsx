@@ -19,18 +19,20 @@ const next: Record<Phase, Role> = {
   review: 'recipient', ready: 'donor', released: 'volunteer',
   carrying: 'recipient', received: 'donor', refused: 'recipient', declined: 'donor',
 }
-const pageTitle: Record<Role | StartRoute, string> = {
+const pageTitle: Record<Role | StartRoute | 'recipient-sms', string> = {
   welcome: 'FoodLoop',
   roles: 'Choose a role · FoodLoop',
   guide: 'Reviewer guide · FoodLoop',
   donor: 'Donor workspace · FoodLoop',
   recipient: 'Recipient workspace · FoodLoop',
   volunteer: 'Volunteer workspace · FoodLoop',
+  'recipient-sms': 'Recipient by SMS · FoodLoop',
 }
 
-function readRoute(): Role | StartRoute {
+function readRoute(): Role | StartRoute | 'recipient-sms' {
   if (location.hash === '#/roles') return 'roles'
   if (location.hash === '#/guide') return 'guide'
+  if (location.hash === '#/recipient/sms') return views.recipient.SmsEntry ? 'recipient-sms' : 'roles'
   return roles.find(r => location.hash === '#/' + r) ?? 'welcome'
 }
 function init() {
@@ -70,14 +72,16 @@ export default function App() {
   }
 
   const isStartRoute = route === 'welcome' || route === 'guide' || route === 'roles'
+  const SmsEntry = views.recipient.SmsEntry
   if (isStartRoute) return <StartScreen route={route} started={started}
     onStartGuide={() => start('guided', started ? suggested : 'donor')}
-    onChooseRole={role => start('unassisted', role)} storageWarning={storageWarning} />
+    onChooseRole={role => start('unassisted', role)} storageWarning={storageWarning}
+    smsAvailable={!!SmsEntry} />
 
-  const role = route
+  const role = route === 'recipient-sms' ? 'recipient' : route
   const feature = views[role]
-  const View = feature.default
-  const screen = roleScreen(b.phase, feature)
+  const View = route === 'recipient-sms' && SmsEntry ? SmsEntry : feature.default
+  const screen = route === 'recipient-sms' ? 'owned' : roleScreen(b.phase, feature)
   const showSharedOverview = screen !== 'owned'
   const showForecastFirst = screen === 'planning-fallback' && role === 'donor' && b.phase === 'estimate'
   const send: RoleProps['send'] = command => dispatch({ actor: role, revision: b.revision, command })
