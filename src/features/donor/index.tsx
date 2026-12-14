@@ -1,8 +1,12 @@
 import type { RoleProps } from '../../domain/batch'
 import { canRelease, summary } from '../../domain/selectors'
 import { Panel } from '../../ui/Panel'
+import { DonorFallback } from './DonorFallback'
 
 export default function Donor({ batch: b, send }: RoleProps) {
+  if (b.phase === 'ready' && (!b.assigned || !b.windowFits)) {
+    return <DonorFallback batch={b} send={send} />
+  }
   const s = summary(b)
   return <Panel title="Harbourline Hotel">
     {b.phase === 'review' && <p>Wait for the kitchen to confirm how much it can receive.</p>}
