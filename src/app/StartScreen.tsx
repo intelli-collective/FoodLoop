@@ -63,7 +63,7 @@ export function StartScreen({ route, onStartOver, onPlay, onUnassisted, onScenar
   return <div className={styles.screen} data-screen={route}>
     <header className={styles.header}>
       <a className={styles.brand} href="#/">
-        <span className={styles.brandIcon}><Icon name={route === 'welcome' ? 'route' : 'leaf'} /></span>
+        <span className={styles.brandIcon}><Icon name="route" /></span>
         FoodLoop
       </a>
       {route === 'welcome' && <span className={styles.language} lang="en"><Icon name="globe" size={15} />English</span>}

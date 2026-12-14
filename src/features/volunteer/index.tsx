@@ -18,7 +18,7 @@ export default function Volunteer(props: RoleProps) {
   if (view === 'updates') return <Updates {...p} />
   if (b.volunteerOffline) return <Offline {...p} />
   if (b.phase === 'refused') return <Refused />
-  if (earned(b)) return <Reward {...p} />
+  if (earned(b)) return <Reward {...p} tab="" />
   if (b.phase === 'declined' || b.phase === 'received' || b.transportRecovery === 'windowClosed' ||
       b.transportRecovery === 'backupPending' || b.transportRecovery === 'backupFailed') return <Cancelled {...p} />
   if (b.phase === 'carrying') return <Carrying {...p} />

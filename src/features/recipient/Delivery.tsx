@@ -22,10 +22,13 @@ export function Deliveries({ batch: b }: RecipientProps) {
   )
 }
 
-export function Incoming({ batch: b, go }: RecipientProps) {
+// These screens show under Offers (the home tab) and under Deliveries, so the caller says which.
+type Tab = { tab?: '' | 'deliveries' }
+
+export function Incoming({ batch: b, go, tab = 'deliveries' }: RecipientProps & Tab) {
   const carried = b.phase === 'carrying'
   return (
-    <Screen role="recipient" tab="deliveries" footer={carried
+    <Screen role="recipient" tab={tab} footer={carried
       ? <Handoff onClick={() => go('receive')}>Sanduni arrives</Handoff>
       : <Handoff to="volunteer">Sanduni picks up the bags</Handoff>}>
       <TopBar role="recipient" title="Incoming" back={home + '/profile'} />
@@ -116,14 +119,14 @@ export function Mismatch({ batch: b, send, go }: RecipientProps) {
   )
 }
 
-export function Receipt({ batch: b }: RecipientProps) {
+export function Receipt({ batch: b, tab = 'deliveries' }: RecipientProps & Tab) {
   const sum = summary(b)
   const got = b.receipt!.accepted
   const outcome = b.receipt!.outcome
 
   if (outcome === 'damagedRolls') {
     return (
-      <Screen role="recipient" tab="deliveries" footer={<Button kind="secondary" href={done}>Done</Button>}>
+      <Screen role="recipient" tab={tab} footer={<Button kind="secondary" href={done}>Done</Button>}>
         <TopBar role="recipient" title="Incident receipt" back={home + '/profile'} />
         <Hero tone="peach" icon="shield" chip="Needs follow-up" title={`Incident #214-1 · ${sum.received} accepted, ${sum.unresolved} disputed`} />
         <Facts tint="mint" rows={[
@@ -139,7 +142,7 @@ export function Receipt({ batch: b }: RecipientProps) {
   }
   if (outcome === 'missingRoll') {
     return (
-      <Screen role="recipient" tab="deliveries" footer={<Button kind="secondary" href={done}>Done</Button>}>
+      <Screen role="recipient" tab={tab} footer={<Button kind="secondary" href={done}>Done</Button>}>
         <TopBar role="recipient" title="Partial receipt" back={home + '/profile'} />
         <Hero tone="amber" icon="bag" chip="Waiting" title={`${sum.received} received · ${sum.unresolved} roll unresolved`} />
         <Facts tint="mint" rows={[
@@ -154,7 +157,7 @@ export function Receipt({ batch: b }: RecipientProps) {
   }
   const collected = b.transportRecovery === 'backupCollected'
   return (
-    <Screen role="recipient" tab="deliveries" footer={<>
+    <Screen role="recipient" tab={tab} footer={<>
       <Button icon="check" href={done}>Done</Button>
       {!collected && !b.thanks && <Button kind="secondary" icon="heart" href={home + '/thanks'}>Send a thank-you (optional)</Button>}
     </>}>
@@ -191,9 +194,9 @@ export function Thanks({ send, go }: RecipientProps) {
   )
 }
 
-export function Refused() {
+export function Refused({ tab = 'deliveries' }: Tab) {
   return (
-    <Screen role="recipient" tab="deliveries" footer={<Button kind="secondary" href={home + '/profile'}>Done</Button>}>
+    <Screen role="recipient" tab={tab} footer={<Button kind="secondary" href={home + '/profile'}>Done</Button>}>
       <TopBar role="recipient" title="Delivery refused" back={home + '/profile'} />
       <Hero tone="ink" icon="shield" chip="Closed" title="Delivery refused · 0 accepted" />
       <Facts tint="mint" rows={[
