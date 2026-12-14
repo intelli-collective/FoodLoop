@@ -4,7 +4,9 @@ import { canApprove, canPickup, canPrepareGuestNotice, canRelease, canSubmitCoun
 
 // Invalid, duplicate, out-of-order or stale commands return the original object.
 export function transition(b: Batch, { actor, revision, command: c }: Action): Batch {
-  if (revision !== b.revision || (b.paused && c.type !== 'resume')) return b
+  if (revision !== b.revision) return b
+  if (b.paused && c.type !== 'resume' && c.type !== 'retryConnection' &&
+      c.type !== 'withdrawRoute' && c.type !== 'closeDeliveryWindow') return b
   switch (c.type) {
     case 'listOffer':
       if (actor !== 'donor' || b.phase !== 'estimate' || !b.planning ||
@@ -15,10 +17,14 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
     case 'reserve':
       return actor === 'recipient' && b.phase === 'offered' && b.offerId && c.offerId === b.offerId
         ? { ...b, phase: 'reserved' } : b
-    case 'holdRoute':
-      return actor === 'volunteer' && (b.phase === 'reserved' || b.phase === 'count') && !b.assignmentId &&
-        b.offerId && c.offerId === b.offerId
-        ? { ...b, assignmentId: `${b.id}-run-${b.revision}` } : b
+    case 'holdRoute': {
+      const awaitingApprovedRoute = b.phase === 'ready' && b.transportRecovery === 'withdrawn'
+      if (actor !== 'volunteer' || b.assignmentId || b.assigned || !b.offerId || c.offerId !== b.offerId ||
+          !b.windowFits || b.volunteerOffline ||
+          !(b.phase === 'reserved' || b.phase === 'count' || b.phase === 'review' || awaitingApprovedRoute)) return b
+      return { ...b, assignmentId: `${b.id}-run-${b.revision}`, transportRecovery: undefined,
+        ...(awaitingApprovedRoute && { assigned: true, loadRevision: b.revision }) }
+    }
     case 'confirmCount':
       if (actor !== 'donor' || b.phase !== 'reserved' || !b.assignmentId || !c.counted ||
           !isValidCount(c.counted)) return b
@@ -26,6 +32,7 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
         declarations: { pastries: 'pending', rolls: 'pending' } }
     case 'reviseCount':
       if (actor !== 'donor' || !b.planning ||
+          b.transportRecovery === 'backupPending' || b.transportRecovery === 'backupFailed' ||
           (b.phase !== 'count' && b.phase !== 'review' && b.phase !== 'ready') ||
           !c.counted || !isValidCount(c.counted) ||
           (c.counted.pastries === b.counted.pastries && c.counted.rolls === b.counted.rolls)) return b
@@ -61,7 +68,7 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
     case 'release':
       return actor === 'donor' && canRelease(b) ? { ...b, phase: 'released' } : b
     case 'scan':
-      if (actor !== 'volunteer' || b.phase !== 'released' ||
+      if (actor !== 'volunteer' || b.phase !== 'released' || b.volunteerOffline ||
           !['214-1', '214-2'].includes(c.id) || b.scans.includes(c.id)) return b
       return { ...b, scans: [...b.scans, c.id] }
     case 'pickup':
@@ -79,7 +86,7 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
         ? { ...b, phase: 'refused', receipt: { outcome: 'refused', accepted: { pastries: 0, rolls: 0 } } }
         : b
     case 'sendThanks':
-      if (actor !== 'recipient' || b.phase !== 'received' || !b.receipt || b.thanks ||
+      if (actor !== 'recipient' || b.phase !== 'received' || !b.receipt || b.thanks || b.transportRecovery === 'backupCollected' ||
           (c.choice !== 'lateRun' && (c.choice !== 'receivedSafely' || b.receipt.outcome !== 'all'))) return b
       return { ...b, thanks: c.choice }
     case 'prepareGuestNotice':
@@ -91,6 +98,37 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
       const { noticeChannel: _, ...rest } = b
       return rest
     }
+    case 'withdrawRoute':
+    case 'closeDeliveryWindow': {
+      if (!['reserved', 'count', 'review', 'ready', 'released'].includes(b.phase)) return b
+      if (c.type === 'withdrawRoute') {
+        if (actor !== 'volunteer' || (!b.assigned && !b.assignmentId)) return b
+      } else if (actor !== 'recipient' || !b.windowFits) return b
+      if (b.transportRecovery === 'backupPending' || b.transportRecovery === 'backupFailed') {
+        return { ...b, windowFits: false }
+      }
+      return { ...b, revision: b.revision + 1, phase: b.phase === 'released' ? 'ready' : b.phase,
+        assigned: false, assignmentId: undefined, loadRevision: undefined, scans: [],
+        windowFits: c.type === 'withdrawRoute' && b.windowFits,
+        transportRecovery: c.type === 'withdrawRoute' ? 'withdrawn' : 'windowClosed' }
+    }
+    case 'requestBackupCollection':
+      return actor === 'recipient' && b.phase === 'ready' && b.approved &&
+        (b.transportRecovery === 'withdrawn' || b.transportRecovery === 'windowClosed')
+        ? { ...b, transportRecovery: 'backupPending' } : b
+    case 'finishBackupCollection':
+      if (actor !== 'recipient' || b.phase !== 'ready' || !b.approved ||
+          b.transportRecovery !== 'backupPending') return b
+      if (c.outcome === 'failed') return { ...b, transportRecovery: 'backupFailed' }
+      if (c.outcome !== 'collected') return b
+      return { ...b, phase: 'received', transportRecovery: 'backupCollected',
+        receipt: { outcome: 'all', accepted: b.approved } }
+    case 'volunteerOffline':
+      return actor === 'volunteer' && !b.volunteerOffline && (b.assigned || b.assignmentId) &&
+        ['reserved', 'count', 'review', 'ready', 'released'].includes(b.phase)
+        ? { ...b, volunteerOffline: true } : b
+    case 'retryConnection':
+      return actor === 'volunteer' && b.volunteerOffline ? { ...b, volunteerOffline: false } : b
     default: return b
   }
 }

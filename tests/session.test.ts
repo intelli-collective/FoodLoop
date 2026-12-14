@@ -166,3 +166,36 @@ test('damage and deliberate communication replay without awarding the run twice'
   expect(summary(session.batch).mission).toBe(6)
   expect(restore(serialize(session))).toEqual(session)
 })
+
+test.each(['collected', 'failed'] as const)('backup collection %s preserves the approved load and earns no volunteer credit', outcome => {
+  let session = restore(JSON.stringify(carryingActions.slice(0, 3)))
+  const send = (actor: Action['actor'], command: Action['command'], revision = session.batch.revision) => {
+    session = reduceSession(session, { actor, revision, command })
+  }
+  send('volunteer', { type: 'volunteerOffline' })
+  const offline = session
+  send('volunteer', { type: 'scan', id: '214-2' })
+  expect(session).toBe(offline)
+  expect(restore(serialize(session))).toEqual(session)
+  send('volunteer', { type: 'retryConnection' })
+  expect(session.batch.scans).toEqual(['214-1'])
+  send('volunteer', { type: 'withdrawRoute' })
+  expect(session.batch).toMatchObject({ revision: 3, phase: 'ready', transportRecovery: 'withdrawn', scans: [] })
+  const withdrawn = session
+  send('volunteer', { type: 'pickup' }, 2)
+  send('donor', { type: 'release' })
+  expect(session).toBe(withdrawn)
+  send('recipient', { type: 'requestBackupCollection' })
+  send('recipient', { type: 'closeDeliveryWindow' })
+  expect(session.batch).toMatchObject({ phase: 'ready', transportRecovery: 'backupPending', windowFits: false })
+  expect(summary(session.batch)).toMatchObject({ approved: 50, received: null, mission: 5 })
+  expect(restore(serialize(session))).toEqual(session)
+  send('recipient', { type: 'finishBackupCollection', outcome })
+  const completed = session
+  expect(summary(session.batch)).toMatchObject({ approved: 50, received: outcome === 'collected' ? 50 : null, mission: 5 })
+  send('recipient', { type: 'finishBackupCollection', outcome: 'collected' })
+  send('volunteer', { type: 'pickup' })
+  send('donor', { type: 'release' })
+  expect(session).toBe(completed)
+  expect(restore(serialize(session))).toEqual(session)
+})

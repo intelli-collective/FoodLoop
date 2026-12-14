@@ -9,6 +9,7 @@ export type Phase = 'estimate' | 'offered' | 'reserved' | 'count' |
 export type Outcome = 'all' | 'missingRoll' | 'damagedRolls'
 export type ThanksChoice = 'receivedSafely' | 'lateRun'
 export type NoticeChannel = 'print' | 'sms'
+export type TransportRecovery = 'withdrawn' | 'windowClosed' | 'backupPending' | 'backupFailed' | 'backupCollected'
 export type DeclarationStatus = 'pending' | 'verified' | 'unknown'
 
 export type Batch = Readonly<{
@@ -31,6 +32,8 @@ export type Batch = Readonly<{
   receipt: Readonly<{ outcome: Outcome | 'refused'; accepted: Quantity }> | null
   thanks?: ThanksChoice
   noticeChannel?: NoticeChannel
+  transportRecovery?: TransportRecovery
+  volunteerOffline?: boolean
 }>
 
 // The roles are demo actors within one browser tab, not authenticated identities.
@@ -50,6 +53,8 @@ export type Command =
   | { type: 'sendThanks'; choice: ThanksChoice }
   | { type: 'prepareGuestNotice'; channel: NoticeChannel }
   | { type: 'withdrawGuestNotice' }
+  | { type: 'withdrawRoute' | 'closeDeliveryWindow' | 'requestBackupCollection' | 'volunteerOffline' | 'retryConnection' }
+  | { type: 'finishBackupCollection'; outcome: 'collected' | 'failed' }
 
 export type Action = Readonly<{ actor: Role; revision: number; command: Command }>
 export interface RoleProps {
