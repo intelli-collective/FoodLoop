@@ -16,7 +16,7 @@ for (const width of [320, 360]) {
     await page.getByRole('link', { name: 'Get started' }).press('Enter')
     await expect(page.getByRole('heading', { name: 'Who are you in this demo?' })).toBeFocused()
     await expect(page.getByRole('button', { name: /^Donor\b/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /Recipient by SMS/ })).toBeDisabled()
+    await expect(page.getByRole('link', { name: 'No smartphone? Recipient by SMS' })).toBeEnabled()
     await checkWidth()
 
     await page.getByRole('link', { name: 'Guide', exact: true }).press('Enter')
@@ -28,15 +28,27 @@ for (const width of [320, 360]) {
   })
 }
 
-test('an unavailable SMS deep link returns to role selection without changing the batch', async ({ page }) => {
+test('recipient SMS entry is reachable from S0 and S2 without changing the batch', async ({ page }) => {
   await page.goto('/#/guide')
   await page.getByRole('button', { name: 'Play the full journey' }).click()
   await expect(page.getByText('35–55 items')).toBeVisible()
   const storage = () => page.evaluate(() => sessionStorage.getItem('foodloop:v1:214'))
   const existing = await storage()
   expect(existing).toContain('guided')
+
+  for (const [route, name] of [
+    ['/#/guide', 'SMS-only recipient'],
+    ['/#/roles', 'No smartphone? Recipient by SMS'],
+  ] as const) {
+    await page.goto(route)
+    await page.getByRole('link', { name }).click()
+    await expect(page).toHaveURL(/#\/recipient\/sms$/)
+    await expect(page.getByRole('heading', { name: 'Same decisions by text' })).toBeVisible()
+    await expect(page.getByText('Simulated; nothing is sent.')).toBeVisible()
+    expect(await storage()).toBe(existing)
+  }
+
   await page.goto('/#/recipient/sms')
-  await expect(page.getByRole('heading', { name: 'Who are you in this demo?' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Recipient by SMS/ })).toBeDisabled()
+  await expect(page.getByRole('heading', { name: 'Same decisions by text' })).toBeVisible()
   expect(await storage()).toBe(existing)
 })

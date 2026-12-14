@@ -14,6 +14,9 @@ import {
 } from './RecipientProfile'
 import { RecipientReceipt } from './RecipientReceipt'
 
+// Expose the M3 R4 board through the shell's optional recipient SMS route.
+export { RecipientSms as SmsEntry } from './RecipientPostReceipt'
+
 export default function Recipient({ batch: b, send }: RoleProps) {
   const [tab, setTab] = useState<RecipientTab>('offers')
   const [smsPreview, setSmsPreview] = useState(false)
