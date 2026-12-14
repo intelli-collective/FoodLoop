@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import type { BagId, RoleProps } from '../../domain/batch'
 import { canPickup, summary } from '../../domain/selectors'
 import styles from './VolunteerPickup.module.css'
+import { VolunteerBagHelp } from './VolunteerRecovery'
 
 const BAGS: readonly BagId[] = ['214-1', '214-2']
 
@@ -9,10 +11,15 @@ const BAGS: readonly BagId[] = ['214-1', '214-2']
  * and carrying custody confirmation (`V4c`).
  */
 export function VolunteerPickup({ batch: b, send }: RoleProps) {
+  const [helpOpen, setHelpOpen] = useState(false)
   const s = summary(b)
   const pastries = b.approved?.pastries ?? b.counted.pastries
   const rolls = b.approved?.rolls ?? b.counted.rolls
   const totalItems = pastries + rolls
+
+  if (b.phase === 'released' && helpOpen) {
+    return <VolunteerBagHelp batch={b} send={send} onBack={() => setHelpOpen(false)} />
+  }
 
   if (b.phase === 'carrying') {
     return (
@@ -172,6 +179,13 @@ export function VolunteerPickup({ batch: b, send }: RoleProps) {
             onClick={() => send({ type: 'pickup' })}
           >
             Confirm pickup
+          </button>
+          <button
+            type="button"
+            className={styles.secondaryBtn}
+            onClick={() => setHelpOpen(true)}
+          >
+            Problem with a bag or label?
           </button>
         </div>
         <p className={styles.bodyText}>December mission · {s.mission}/8 runs</p>

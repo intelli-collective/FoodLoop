@@ -3,6 +3,7 @@ import type { RoleProps } from '../../domain/batch'
 import { summary } from '../../domain/selectors'
 import { Panel } from '../../ui/Panel'
 import { VolunteerPickup } from './VolunteerPickup'
+import { VolunteerCancelled, VolunteerOffline } from './VolunteerRecovery'
 import { VolunteerRewards } from './VolunteerRewards'
 import { VolunteerRouteWait } from './VolunteerRouteWait'
 
@@ -12,9 +13,20 @@ export default function Volunteer({ batch: b, send }: RoleProps) {
   const [rewardsTab, setRewardsTab] = useState(false)
   const s = summary(b)
 
+  const isCancelled =
+    b.phase === 'declined' ||
+    b.transportRecovery === 'withdrawn' ||
+    b.transportRecovery === 'windowClosed' ||
+    b.transportRecovery === 'backupPending' ||
+    b.transportRecovery === 'backupFailed'
+
   let body: ReactNode
   if (rewardsTab || b.phase === 'received') {
     body = <VolunteerRewards batch={b} />
+  } else if (b.volunteerOffline) {
+    body = <VolunteerOffline batch={b} send={send} />
+  } else if (isCancelled) {
+    body = <VolunteerCancelled batch={b} send={send} />
   } else if (WAIT_PHASES.has(b.phase) || (b.paused && b.phase === 'released')) {
     body = <VolunteerRouteWait batch={b} send={send} />
   } else if ((b.phase === 'released' && !b.transportRecovery) || b.phase === 'carrying') {
@@ -22,7 +34,6 @@ export default function Volunteer({ batch: b, send }: RoleProps) {
   } else {
     body = (
       <Panel title="Sanduni · Crew UoM">
-        {b.phase === 'declined' && <p>Cancelled. Stay put.</p>}
         <p>December mission · {s.mission}/8 runs</p>
       </Panel>
     )
