@@ -104,6 +104,13 @@ export function PlanningStep({ batch, role, send }: RoleProps & { role: Role }) 
   }
 
   if (batch.phase !== 'count') return null
+  if (role === 'volunteer' && !batch.assignmentId && batch.offerId) {
+    const offerId = batch.offerId
+    return <Panel title="Volunteer hold needed">
+      <p>The count changed. A new hold is needed before the kitchen can review the load.</p>
+      <button disabled={batch.paused} onClick={() => send({ type: 'holdRoute', offerId })}>Hold revised route</button>
+    </Panel>
+  }
   if (role !== 'donor') return <Panel title="Waiting for recipe checks">
     <p>{batch.paused ? 'The hotel paused the batch.' : 'The hotel must verify both recipes before kitchen review.'}</p>
   </Panel>
@@ -128,7 +135,9 @@ export function PlanningStep({ batch, role, send }: RoleProps & { role: Role }) 
       Send count for kitchen review
     </button>
     {!canSubmitCount(batch) && <p className={styles.notice}>
-      {batch.paused ? 'Resume the batch to continue the recipe checks.' : 'Both recipe records must be verified to continue.'}
+      {batch.paused ? 'Resume the batch to continue the recipe checks.'
+        : !batch.assignmentId ? 'A volunteer must hold the revised route before kitchen review.'
+          : 'Both recipe records must be verified to continue.'}
     </p>}
     <button className="secondary" onClick={() => send({ type: batch.paused ? 'resume' : 'pause' })}>
       {batch.paused ? 'Resume count' : 'Pause batch'}

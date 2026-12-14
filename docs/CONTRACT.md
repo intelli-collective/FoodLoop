@@ -36,13 +36,14 @@ The guided and unassisted scenarios start at `estimate`. `batch.planning` carrie
 |---|---|---|
 | Donor | `listOffer` with `candidateId` | Eligible candidate in estimate. Moves to offered and creates `offerId`. |
 | Recipient | `reserve` with `offerId` | Current offer in offered. Moves to reserved. |
-| Volunteer | `holdRoute` with `offerId` | Current offer in reserved without a hold. Sets `assignmentId` and keeps the reserved phase. |
-| Donor | `confirmCount` with `counted` | Reserved with a hold. Accepts safe integer quantities with at least 24 rolls. Moves to count with both declarations pending. |
+| Volunteer | `holdRoute` with `offerId` | Current offer in reserved or count without a hold. Sets `assignmentId` for the current revision and preserves the phase. |
+| Donor | `confirmCount` with `counted` | Reserved with a hold. Accepts safe integer quantities with at least one roll and a nonnegative pastry count. The combined quantity must also be a safe integer. Moves to count with both declarations pending. |
+| Donor | `reviseCount` with `counted` | Planned batch in count, review or ready. A changed valid count starts a new revision, returns to count and clears approval, declarations and assignment. |
 | Donor | `declare` with `item` and `status` | Count phase. Sets one declaration to verified or unknown. |
-| Donor | `submitCount` | Count phase with both declarations verified. Moves to review. |
+| Donor | `submitCount` | Count phase with both declarations verified and a current volunteer hold. Moves to review. |
 | Recipient | `decline` | Offered, reserved or review. Moves to declined and clears an existing planning hold. |
 
-Approval still accepts only 20 or 24 rolls. For a planning batch it binds the held assignment to the new approval revision through `loadRevision`.
+Approval accepts any whole number of rolls from one through the confirmed roll count. For a planning batch, the approved total also has to fit the selected kitchen capacity. Role screens can use `canApprove(batch, rolls)` to validate a choice. Approval binds the held assignment to the new approval revision through `loadRevision`. The starter recipient screen still offers the two sample choices.
 
 ## Command table for batch 214
 
@@ -50,7 +51,7 @@ The [seed](../src/scenarios/initial.ts) starts at `review`, revision 1, with 30 
 
 | Sender | Command | Allowed when | Result |
 |---|---|---|---|
-| Recipient | `{type:'approve', rolls:20}` or 24 | Review, verified, enough rolls | Ready, approved 50 or 54, revision increases by one |
+| Recipient | `approve` with `rolls` | Review, verified, valid quantity and kitchen capacity for a planned batch | Ready, approved load recorded and revision increases by one |
 | Recipient | `{type:'decline'}` | Review | Declined, no release |
 | Donor | `{type:'pause'}` | Count, review or ready | Same phase, other commands blocked |
 | Donor | `{type:'resume'}` | Paused | Same phase and checks restored |
@@ -70,6 +71,6 @@ Wrong actor, stale revision, duplicate or out-of-order inputs leave the state un
 
 ## Proposed extensions • M1 owns implementation
 
-Keep the seeded scenario for regression tests. Support material count corrections that invalidate approval and release and invalidate obsolete transport. Handle loss of connectivity, backup collection, refusal, dispute follow-up and guest service as separate events. Revisit storage versioning when replay semantics change.
+Keep the seeded scenario for regression tests. Handle loss of connectivity, backup collection, refusal, dispute follow-up and guest service as separate events. Revisit storage versioning when replay semantics change.
 
 Request a contract change with current phase, sender, proposed input, guards, expected next phase, invalid example, impacted owners and tests. See [integration](INTEGRATION.md).

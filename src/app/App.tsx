@@ -6,6 +6,7 @@ import * as Volunteer from '../features/volunteer'
 import { V5Icon } from '../ui/V5Icon'
 import { BatchOverview } from './BatchOverview'
 import { PlanningStep } from './PlanningStep'
+import { ReviseCount } from './ReviseCount'
 import { roleNames, StartScreen, type StartRoute } from './StartScreen'
 import { emptySession, reduceSession, restore, serialize, storageKey } from './session'
 import { roleScreen, type RoleFeature } from './roleScreen'
@@ -48,7 +49,8 @@ export default function App() {
   }, [session])
   const b = session.batch
   const started = session.scenario !== 'seeded'
-  const suggested = b.paused || (b.phase === 'reserved' && b.assignmentId) ? 'donor' : next[b.phase]
+  const suggested = b.paused || (b.phase === 'reserved' && b.assignmentId) ? 'donor'
+    : b.phase === 'count' && !b.assignmentId ? 'volunteer' : next[b.phase]
   const storageWarning = temporary && <p role="status">Storage unavailable. Refresh resets this exercise.</p>
   function start(scenario: 'guided' | 'unassisted', role: Role) {
     dispatch({ start: scenario })
@@ -92,6 +94,9 @@ export default function App() {
       </nav>
       {showSharedOverview && !showForecastFirst && <BatchOverview batch={b} />}
       {screen === 'planning-fallback' ? <PlanningStep batch={b} role={role} send={send} /> : <View key={role} batch={b} send={send} />}
+      {showSharedOverview && role === 'donor' && b.planning &&
+        (b.phase === 'count' || b.phase === 'review' || b.phase === 'ready') &&
+        <ReviseCount key={b.revision} batch={b} send={send} />}
       {showForecastFirst && <BatchOverview batch={b} />}
       {session.scenario !== 'unassisted' && suggested !== role &&
         <a className={styles.switch} href={'#/' + suggested}>View as {roleNames[suggested]} →</a>}

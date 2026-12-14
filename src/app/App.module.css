@@ -123,4 +123,4 @@
 .notice { background: var(--amber); border-radius: 12px; padding: 12px; }
 .declarations { min-width: 0; margin: 0; border: 1px solid var(--muted); border-radius: 16px; padding: 12px; display: grid; gap: 12px; }
 .declarations label { display: grid; gap: 4px; }
-.declarations select { width: 100%; min-height: 44px; padding: 8px; font: inherit; color: var(--ink); background: white; border: 1px solid var(--muted); border-radius: 8px; }
+.declarations select, .declarations input { width: 100%; min-height: 44px; padding: 8px; font: inherit; color: var(--ink); background: white; border: 1px solid var(--muted); border-radius: 8px; }
