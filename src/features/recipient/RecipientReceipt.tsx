@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { RoleProps } from '../../domain/batch'
 import { summary } from '../../domain/selectors'
+import { RecipientGuestNotice, RecipientThanks } from './RecipientPostReceipt'
 import styles from './RecipientReceipt.module.css'
 
 type CarryingView = 'receive' | 'mismatch' | 'problem'
@@ -347,6 +348,8 @@ export function RecipientReceipt({ batch: b, send }: RoleProps) {
             {s.unresolved} disputed&rdquo;. Sanduni&apos;s run still counts once.
           </p>
         </div>
+        <RecipientThanks batch={b} send={send} />
+        <RecipientGuestNotice batch={b} send={send} />
       </section>
     )
   }
@@ -428,6 +431,8 @@ export function RecipientReceipt({ batch: b, send }: RoleProps) {
           </>
         )}
       </div>
+      <RecipientThanks batch={b} send={send} />
+      <RecipientGuestNotice batch={b} send={send} />
     </section>
   )
 }
