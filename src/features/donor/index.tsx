@@ -25,7 +25,7 @@ export default function Donor(props: RoleProps) {
     if (view === 'review-requested') return <ReviewRequested />
   }
 
-  if (b.phase === 'received') return <Record {...p} />
+  if (b.phase === 'received') return <Record {...p} tab="" />
   if (b.phase === 'declined' || b.phase === 'refused') return <Closed {...p} />
   if (b.transportRecovery === 'backupPending' || b.transportRecovery === 'backupFailed') return <BackupPending {...p} />
   if (b.transportRecovery === 'windowClosed') return <Closed {...p} />

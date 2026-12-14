@@ -13,7 +13,7 @@ test('Review requested confirms the offer is not sent and no volunteer is booked
   const copy = text(createElement(ReviewRequested))
   expect(copy).toContain('Review requested. The offer is not sent yet.')
   expect(copy).toContain('Estimate held; no volunteer booked')
-  expect(copy).toContain('Back to tonight')
+  expect(copy).toContain('Back to home')
 })
 
 test('No surplus creates no kitchen offer, volunteer run or impact', () => {

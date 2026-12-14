@@ -65,7 +65,9 @@ export function Count({ batch: b, send, go, correcting = false }: DonorProps & {
       <Button icon="shield" onClick={() => { record(); go('declare-pastries') }}>Review declarations</Button>
       <TextLink onClick={() => { record(); send({ type: 'pause' }) }}>Pause this batch</TextLink>
     </>}>
-      <TopBar role="donor" title={correcting ? 'Correct the count' : 'Final count'} back={home} />
+      {/* Once counting has started, home is this screen, so Back goes to History. */}
+      <TopBar role="donor" title={correcting ? 'Correct the count' : 'Final count'}
+        back={editable ? home : viewPath('donor', 'history')} />
       <Hero tone="ink" chip={correcting ? 'Correction' : 'Final count'} title="What’s left tonight?" art={['croissant', 'roll']}>
         {editable ? 'Set what is left, up to what the kitchen reserved' : 'Counted by Nuwan at 9:40 pm'}
       </Hero>
@@ -195,7 +197,7 @@ export function Verified({ batch: b, send, go }: DonorProps) {
             Send final count for review
           </Button>
     }>
-      <TopBar role="donor" title="Final count" back={viewPath('donor', sent ? 'tonight' : 'declare-rolls')} />
+      <TopBar role="donor" title="Final count" back={viewPath('donor', sent ? 'history' : 'declare-rolls')} />
       <Hero chip={sent ? 'Sent for review' : 'Both records saved'}
         title={sent ? `Waiting for Mrs Kamala to check ${total(b.counted)} items` : `${total(b.counted)} items ready for review`}
         art={['croissant', 'roll']}>
@@ -311,7 +313,7 @@ export function FindingVolunteer({ go }: DonorProps) {
   return (
     <Screen role="donor" tab="" footer={<>
       <Handoff onClick={() => go('expired')}>Let both offers expire</Handoff>
-      <Button kind="secondary" onClick={() => go('tonight')}>Keep waiting · back to tonight</Button>
+      <Button kind="secondary" onClick={() => go('tonight')}>Keep waiting · back to home</Button>
     </>}>
       <TopBar role="donor" title="Finding a volunteer" back={viewPath('donor', 'tonight')} />
       <Hero tone="amber" icon="crew" chip="Finding a volunteer" title="No one has said yes yet">
@@ -335,7 +337,7 @@ export function BackupPending({ batch: b }: DonorProps) {
   return (
     <Screen role="donor" tab="" footer={b.transportRecovery
       ? <Button icon="chevronRight" href={viewPath('recipient')}>{failed ? 'See the kitchen’s view' : 'Tell the recipient'}</Button>
-      : <Button kind="secondary" href={viewPath('donor', 'tonight')}>Back to tonight</Button>}>
+      : <Button kind="secondary" href={viewPath('donor', 'tonight')}>Back to home</Button>}>
       <TopBar role="donor" title={failed ? 'Not donated' : 'Backup pending'} back={viewPath('donor', 'tonight')} />
       <Hero tone={failed ? 'ink' : 'amber'} icon="clock" chip={failed ? 'Closed' : 'Waiting'}
         title={failed ? 'Not donated · the food stays with you' : 'No volunteer. The recipient’s backup applies.'} />

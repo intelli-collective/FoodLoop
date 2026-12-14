@@ -119,7 +119,7 @@ export function Forecast({ batch: b, go }: DonorProps) {
   const open = b.phase === 'estimate'
   return (
     <Screen footer={<>
-      <Button icon="check" onClick={() => go()}>{open ? `Use ${range(b)}` : 'Back to tonight'}</Button>
+      <Button icon="check" onClick={() => go()}>{open ? `Use ${range(b)}` : 'Back to home'}</Button>
       {open && <TextLink href={viewPath('donor', 'no-surplus')}>No surplus tonight</TextLink>}
     </>} role="donor">
       <TopBar role="donor" title="Tonight’s estimate" back={home} plain />
@@ -204,7 +204,7 @@ export function Match({ batch: b }: DonorProps) {
 
 export function NoSurplus() {
   return (
-    <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to tonight</Button>}>
+    <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to home</Button>}>
       <TopBar role="donor" title="No surplus" back={viewPath('donor', 'forecast')} />
       <Hero tone="ink" icon="home" chip="Closed" title="No surplus tonight. Nothing is sent." />
       <Facts tint="peach" rows={[
@@ -237,7 +237,7 @@ export function Review() {
 
 export function ReviewRequested() {
   return (
-    <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to tonight</Button>}>
+    <Screen role="donor" tab="" footer={<Button kind="secondary" href={home}>Back to home</Button>}>
       <TopBar role="donor" title="Review requested" back={viewPath('donor', 'review')} />
       <Hero tone="ink" icon="clock" chip="Closed" title="Review requested. The offer is not sent yet." />
       <Facts tint="peach" rows={[
