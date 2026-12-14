@@ -6,6 +6,8 @@ import Volunteer from '../features/volunteer'
 import { scenarios } from './guide'
 import { StartScreen, type StartRoute } from './StartScreen'
 import { createSession, reduceSession, restore, serialize, storageKey } from './session'
+import { trackHistory } from '../ui/nav'
+import { ShellContext } from '../ui/shell'
 import styles from './App.module.css'
 
 const views: Record<Role, ComponentType<RoleProps>> = { donor: Donor, recipient: Recipient, volunteer: Volunteer }
@@ -41,6 +43,7 @@ export default function App() {
   const screenKey = `${hash}|${b.phase}|${b.paused}|${b.transportRecovery}`
   const previous = useRef(screenKey)
 
+  useEffect(trackHistory, [])
   useEffect(() => {
     const sync = () => setHash(location.hash)
     window.addEventListener('hashchange', sync)
@@ -67,8 +70,9 @@ export default function App() {
 
   if (route === 'welcome' || route === 'guide' || route === 'roles') {
     return <StartScreen route={route} storageWarning={storageWarning}
-      onStartOver={() => restart('guided', '/')}
-      onPlay={() => restart('guided', '/')}
+      onStartOver={() => restart(session.scenario === 'guided' ? 'guided' : 'unassisted', '/')}
+      onStart={() => dispatch({ start: 'unassisted' })}
+      onPlay={() => restart('guided', '/donor')}
       onUnassisted={() => restart('unassisted', '/roles')}
       onScenario={key => {
         dispatch({ load: scenarios[key].steps, scenario: 'guided' })
@@ -78,8 +82,16 @@ export default function App() {
 
   const View = views[route]
   const send: RoleProps['send'] = command => dispatch({ actor: route, revision: b.revision, command })
-  return <>
+  const mode = session.scenario === 'unassisted' ? 'free' : 'guided'
+  // With the window closed before the kitchen accepted a load, no backup collection can follow.
+  const finished = ['declined', 'refused', 'received'].includes(b.phase) || b.transportRecovery === 'backupFailed' ||
+    (b.transportRecovery === 'windowClosed' && b.phase !== 'ready')
+  return <ShellContext value={{
+    mode, finished,
+    onNewNight: () => restart(mode === 'free' ? 'unassisted' : 'guided', '/donor'),
+    onExit: () => { if (mode === 'guided') dispatch({ load: [], scenario: 'guided' }); location.hash = '/' },
+  }}>
     <View key={route} batch={b} send={send} />
     {storageWarning}
-  </>
+  </ShellContext>
 }

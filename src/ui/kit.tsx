@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react'
-import type { Role } from '../domain/batch'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { roles, type Role } from '../domain/batch'
 import bag from '../assets/v5/bag.svg'
 import croissant from '../assets/v5/croissant.svg'
 import ringsAmber from '../assets/v5/ringsAmber.svg'
@@ -8,7 +8,8 @@ import ringsInk from '../assets/v5/ringsInk.svg'
 import ringsPeach from '../assets/v5/ringsPeach.svg'
 import roll from '../assets/v5/roll.svg'
 import { Icon, type IconName } from './icons'
-import { viewPath } from './nav'
+import { goBack, viewPath } from './nav'
+import { useShell } from './shell'
 import s from './kit.module.css'
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
@@ -42,16 +43,40 @@ export function BottomNav({ role, active }: { role: Role; active: string }) {
   )
 }
 
+/** Sits above the product screens: what kind of session this is, who you are, and the way out. */
+function SessionBar({ role }: { role: Role }) {
+  const shell = useShell()
+  if (!shell) return null
+  return (
+    <div className={s.session}>
+      {shell.mode === 'free' ? (
+        <nav aria-label="Test user">
+          {roles.map(r => <a key={r} href={viewPath(r)} aria-current={r === role ? 'true' : undefined}>{roleName[r]}</a>)}
+        </nav>
+      ) : <span>Guided demo · {roleName[role]}</span>}
+      <button type="button" onClick={shell.onExit}>{shell.mode === 'free' ? 'Exit' : 'Exit demo'}</button>
+    </div>
+  )
+}
+
 /** One full phone screen: scrolling content, a sticky action area and the role's tab bar. */
 export function Screen({ role, tab, children, footer, className }: {
   role?: Role; tab?: string; children: ReactNode; footer?: ReactNode; className?: string
 }) {
+  const shell = useShell()
+  const newNight = shell?.finished && role && tab === ''
   return (
     <div className={cx(s.screen, role && s[role], className)}>
+      {role && <SessionBar role={role} />}
       <main id="workspace" className={s.content}>{children}</main>
       {(footer || (role && tab !== undefined)) && (
         <div className={s.dock}>
-          {footer && <div className={s.footer}>{footer}</div>}
+          {(footer || newNight) && (
+            <div className={s.footer}>
+              {footer}
+              {newNight && <Button kind="secondary" icon="spark" onClick={shell.onNewNight}>Start a new night</Button>}
+            </div>
+          )}
           {role && tab !== undefined && <BottomNav role={role} active={tab} />}
         </div>
       )}
@@ -60,7 +85,13 @@ export function Screen({ role, tab, children, footer, className }: {
 }
 
 export function BackButton({ href }: { href: string }) {
-  return <a className={s.round} href={href} aria-label="Back"><Icon name="chevronLeft" size={19} /></a>
+  return (
+    <a className={s.round} href={href} aria-label="Back" onClick={e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return
+      e.preventDefault()
+      goBack(href)
+    }}><Icon name="chevronLeft" size={19} /></a>
+  )
 }
 
 export function TopBar({ role, title, back, plain }: { role: Role; title: string; back: string; plain?: boolean }) {
@@ -200,6 +231,28 @@ export function FoodRow({ food, title, sub, count }: {
   )
 }
 
+const clamp = (text: string, min: number, max: number) =>
+  Math.min(max, Math.max(min, Math.round(Number(text)) || 0))
+
+/** A whole number the person can type or step. Always reports a value inside the limits. */
+export function NumberField({ label, value, min = 1, max, onChange }: {
+  label: string; value: number; min?: number; max: number; onChange: (value: number) => void
+}) {
+  const [typing, setTyping] = useState<string | null>(null)
+  const set = (text: string) => onChange(clamp(text, min, max))
+  return (
+    <span className={s.number}>
+      <button type="button" aria-label={`Fewer ${label}`} disabled={value <= min}
+        onClick={() => set(String(value - 1))}><Icon name="minus" size={16} /></button>
+      <input type="number" inputMode="numeric" min={min} max={max} aria-label={`Number of ${label}`}
+        value={typing ?? value} onBlur={() => setTyping(null)}
+        onChange={e => { setTyping(e.target.value); set(e.target.value) }} />
+      <button type="button" aria-label={`More ${label}`} disabled={value >= max}
+        onClick={() => set(String(value + 1))}>+</button>
+    </span>
+  )
+}
+
 export function Pill({ children, tone = 'mint', icon }: {
   children: ReactNode; tone?: 'mint' | 'amber' | 'plain' | 'forest'; icon?: IconName
 }) {
@@ -282,6 +335,10 @@ export function TextLink({ children, href, onClick, warn, strong }: {
 export function Handoff({ children, to, view, onClick }: {
   children: ReactNode; to?: Role; view?: string; onClick?: () => void
 }) {
+  const shell = useShell()
+  if (to && shell?.mode === 'free') {
+    return <p className={s.waiting}>Next step: {roleName[to]}. Switch user at the top.</p>
+  }
   const body = <><em>DEMO</em>{children}<Icon name="chevronRight" size={14} width={2.2} /></>
   if (to) return <a className={s.handoff} href={viewPath(to, view)} onClick={onClick}>{body}</a>
   return <button type="button" className={s.handoff} onClick={onClick}>{body}</button>

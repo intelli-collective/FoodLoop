@@ -109,7 +109,7 @@ export function Record({ batch: b, tab = 'history' }: DonorProps & { tab?: '' | 
   ]
   return (
     <Screen role="donor" tab={tab} footer={done && <Button icon="heart" href={viewPath('donor', 'impact')}>View this handover’s impact</Button>}>
-      <TopBar role="donor" title="Handover record" back={viewPath('donor', 'history')} />
+      <TopBar role="donor" title="Handover record" back={tab ? viewPath('donor', 'history') : '#/roles'} />
       {done ? (
         <>
           <Hero chip={b.transportRecovery === 'backupCollected' ? 'Collected by recipient' : 'Complete · 10:45 pm'}

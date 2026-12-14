@@ -10,10 +10,10 @@ import s from './volunteer.module.css'
 
 const points = viewPath('volunteer', 'points')
 
-export function Reward({ batch: b, tab = 'rewards' }: VolunteerProps & { tab?: '' | 'rewards' }) {
+export function Reward({ batch: b }: VolunteerProps) {
   const mission = summary(b).mission
   return (
-    <Screen role="volunteer" tab={tab} footer={<Handoff to="donor" view="record">Donor sees the record</Handoff>}>
+    <Screen role="volunteer" tab="rewards" footer={<Handoff to="donor" view="record">Donor sees the record</Handoff>}>
       <Hero icon="trophy" chip="Earned when the recipient confirmed · 10:45" title="+1 run credit">
         Same credit whether or not a thank-you was sent.
       </Hero>

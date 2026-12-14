@@ -20,7 +20,9 @@ Secondary screens use `#/role/view` through [useView](../src/ui/nav.ts), for exa
 
 This minimal example illustrates the boundary. Show users the blocking reason in the actual UI. [batch.ts](../src/domain/batch.ts) is the authoritative type definition. Keep unsubmitted form input local. Persist accepted quantities and workflow events only through the shared API.
 
-A new visit starts a guided session at the 5 pm estimate. The reviewer guide's exception links ([guide.ts](../src/app/guide.ts)) replay legal commands from the start, so they replace the current session and cannot reach a state the guards forbid. **Start tonight over** on the role screen resets it. SMS mode is a preview only; no text is sent.
+A new visit starts a guided session at the 5 pm estimate. The reviewer guide's exception links ([guide.ts](../src/app/guide.ts)) replay legal commands from the start, so they replace the current session and cannot reach a state the guards forbid. **Start tonight over** on the test user screen resets it. **Try it yourself** uses the `unassisted` session: the same rules, with a user switcher instead of the DEMO handoffs. The shell passes mode, restart and exit through [shell.ts](../src/ui/shell.ts), never batch state. Back uses browser history ([nav.ts](../src/ui/nav.ts)) and each screen's address is only a fallback.
+
+`receive` with outcome `missingRoll` may carry `accepted`, the kitchen's own count. It must be whole numbers, at least one item, no more than was sent and not the full load. SMS mode is a preview only; no text is sent.
 
 The donor count screen sends the entered quantities with `confirmCount`, limited to the 30 pastries and 25 rolls the kitchen reserved. **Correct the count** (`#/donor/correct`) sends `reviseCount` for a planned batch before release.
 

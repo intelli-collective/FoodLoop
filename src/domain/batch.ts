@@ -48,7 +48,7 @@ export type Command =
   | { type: 'decline' }
   | { type: 'pause' | 'resume' | 'release' | 'pickup' }
   | { type: 'scan'; id: BagId }
-  | { type: 'receive'; outcome: Outcome }
+  | { type: 'receive'; outcome: Outcome; accepted?: Quantity }
   | { type: 'refuseDelivery' }
   | { type: 'sendThanks'; choice: ThanksChoice }
   | { type: 'prepareGuestNotice'; channel: NoticeChannel }

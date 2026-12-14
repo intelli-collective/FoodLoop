@@ -115,7 +115,7 @@ export function Carrying({ batch: b }: VolunteerProps) {
   const q = load(b)
   return (
     <Screen role="volunteer" tab="" footer={<Handoff to="recipient">Recipient sees it coming</Handoff>}>
-      <TopBar role="volunteer" title="On the way" back={viewPath('volunteer', 'updates')} />
+      <TopBar role="volunteer" title="On the way" back="#/roles" />
       <Hero chip="Pickup confirmed 10:12 pm" title="You have 2 bags" art={['bag', 'bag']} artSize={52}>
         {q.pastries} pastries · {q.rolls} rolls ({total(q)} items). You are responsible until the recipient confirms.
       </Hero>

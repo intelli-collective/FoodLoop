@@ -50,7 +50,7 @@ export function Tonight({ batch: b, send, go }: DonorProps) {
         <Avatar initials="NP" tint="forest" size={42} />
         <div>
           <p>Good evening, Nuwan</p>
-          <h1 id="screen-title" tabIndex={-1}>Harbourline Hotel<Icon name="chevronDown" size={16} width={2} /></h1>
+          <h1 id="screen-title" tabIndex={-1}>Harbourline Hotel</h1>
         </div>
       </header>
 
@@ -105,7 +105,6 @@ export function Tonight({ batch: b, send, go }: DonorProps) {
 
       <Card tight>
         <Row lead={<IconTile icon="shield" tint="amber" size={38} />} title="Safety check" sub="Recorded at the 9:40 count"
-          href={viewPath('donor', 'forecast')} chevron
           end={<span className={s.dashes} aria-label="Not recorded yet"><i /><i /><i /><i /></span>} />
       </Card>
     </Screen>

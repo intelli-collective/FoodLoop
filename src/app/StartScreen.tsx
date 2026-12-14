@@ -14,9 +14,9 @@ export const roleNames: Record<Role, string> = {
 }
 
 const roleCards = [
-  { role: 'donor', description: 'Hotel kitchen with surplus food tonight' },
-  { role: 'volunteer', description: 'Carry food on my way home' },
-  { role: 'recipient', description: 'Kitchen, shelter or care home serving meals' },
+  { role: 'donor', user: 'Nuwan', description: 'Harbourline Hotel, with surplus food tonight' },
+  { role: 'volunteer', user: 'Sanduni', description: 'Carries food on the way home' },
+  { role: 'recipient', user: 'Mrs Kamala', description: 'Temple Community Kitchen, serving meals' },
 ] as const
 
 const roleIcons: Record<Role, IconName> = { donor: 'pot', volunteer: 'bike', recipient: 'heart' }
@@ -53,13 +53,14 @@ function SmsLink({ label }: { label: string }) {
 type Props = {
   route: StartRoute
   onStartOver: () => void
+  onStart: () => void
   onPlay: () => void
   onUnassisted: () => void
   onScenario: (key: ScenarioKey) => void
   storageWarning?: ReactNode
 }
 
-export function StartScreen({ route, onStartOver, onPlay, onUnassisted, onScenario, storageWarning }: Props) {
+export function StartScreen({ route, onStartOver, onStart, onPlay, onUnassisted, onScenario, storageWarning }: Props) {
   return <div className={styles.screen} data-screen={route}>
     <header className={styles.header}>
       <a className={styles.brand} href="#/">
@@ -79,22 +80,22 @@ export function StartScreen({ route, onStartOver, onPlay, onUnassisted, onScenar
         <p>Donors, volunteers and recipients share one plan every night.</p>
       </div>
       <div className={styles.welcomeActions}>
-        <a className={styles.primary} href="#/roles">Get started</a>
-        <a className={styles.lightLink} href="#/guide">Back to guide <Icon name="chevronRight" size={14} /></a>
+        <a className={styles.primary} href="#/roles" onClick={onStart}>Try it yourself</a>
+        <a className={styles.lightLink} href="#/guide">See the guided demo <Icon name="chevronRight" size={14} /></a>
       </div>
       {storageWarning}
     </main>}
 
     {route === 'roles' && <main className={styles.content}>
       <div className={styles.intro}>
-        <h1 id="screen-title" tabIndex={-1}>Who are you in this demo?</h1>
-        <p>Pick a role. You can switch roles at each handoff.</p>
+        <h1 id="screen-title" tabIndex={-1}>Choose a test user</h1>
+        <p>No login needed. All three share the same night, so what one does shows up for the others. Start with the donor.</p>
       </div>
       <ul className={styles.roleCards}>
-        {roleCards.map(({ role, description }) => <li key={role}>
+        {roleCards.map(({ role, user, description }) => <li key={role}>
           <a href={'#/' + role}>
             <span className={styles.roleIcon} data-role={role}><Icon name={roleIcons[role]} size={24} /></span>
-            <span className={styles.roleCardCopy}><b>{roleNames[role]}</b><span>{description}</span></span>
+            <span className={styles.roleCardCopy}><b>{roleNames[role]} · {user}</b><span>{description}</span></span>
             <Icon name="chevronRight" />
           </a>
         </li>)}
@@ -116,7 +117,7 @@ export function StartScreen({ route, onStartOver, onPlay, onUnassisted, onScenar
           <Icon name="chevronRight" size={19} />Play the full journey
         </button>
         <button type="button" className={styles.lightLink} onClick={onUnassisted}>
-          Unassisted test: start at the role screen <Icon name="chevronRight" size={14} />
+          Test it freely: choose a user <Icon name="chevronRight" size={14} />
         </button>
       </section>
       <section className={styles.exceptions} aria-labelledby="exceptions-title">

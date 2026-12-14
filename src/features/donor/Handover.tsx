@@ -4,7 +4,7 @@ import { canRelease, canSubmitCount, summary, total } from '../../domain/selecto
 import { simulatedCount } from '../../scenarios/planning'
 import { Icon } from '../../ui/icons'
 import {
-  Button, Callout, Card, Facts, FoodArt, FoodRow, Handoff, Hero, IconTile, Note, Pill, Row, Screen,
+  Button, Callout, Card, Facts, FoodArt, FoodRow, Handoff, Hero, IconTile, Note, NumberField, Pill, Row, Screen,
   SectionLabel, Segmented, TextLink, Timeline, TopBar,
 } from '../../ui/kit'
 import { viewPath } from '../../ui/nav'
@@ -15,24 +15,6 @@ const home = viewPath('donor')
 
 // The kitchen reserved up to these amounts, so a count cannot offer more.
 const reserved = { pastries: 30, rolls: 25 } as const
-
-const clamp = (text: string, max: number) => Math.min(max, Math.max(1, Math.round(Number(text)) || 1))
-
-function Quantity({ label, text, max, onChange }: {
-  label: string; text: string; max: number; onChange: (text: string) => void
-}) {
-  const value = clamp(text, max)
-  return (
-    <span className={s.stepper}>
-      <button type="button" aria-label={`Fewer ${label}`} disabled={value <= 1}
-        onClick={() => onChange(String(value - 1))}><Icon name="minus" size={16} /></button>
-      <input type="number" inputMode="numeric" min={1} max={max} aria-label={`Number of ${label}`} value={text}
-        onChange={e => onChange(e.target.value)} onBlur={() => onChange(String(value))} />
-      <button type="button" aria-label={`More ${label}`} disabled={value >= max}
-        onClick={() => onChange(String(value + 1))}>+</button>
-    </span>
-  )
-}
 
 const canCorrect = (b: DonorProps['batch']) => !!b.planning && !b.paused &&
   (b.phase === 'count' || b.phase === 'review' || b.phase === 'ready') &&
@@ -46,14 +28,12 @@ export function Count({ batch: b, send, go, correcting = false }: DonorProps & {
   const first = b.phase === 'reserved'
   const editable = first || correcting
   const start = first ? simulatedCount : b.counted
-  const [draft, setDraft] = useState({ pastries: String(start.pastries), rolls: String(start.rolls) })
-  const counted: Quantity = editable
-    ? { pastries: clamp(draft.pastries, reserved.pastries), rolls: clamp(draft.rolls, reserved.rolls) }
-    : b.counted
+  const [draft, setDraft] = useState<Quantity>({ pastries: start.pastries, rolls: start.rolls })
+  const counted = editable ? draft : b.counted
   const changed = counted.pastries !== b.counted.pastries || counted.rolls !== b.counted.rolls
   const record = () => first && send({ type: 'confirmCount', counted })
   const amount = (item: keyof Quantity) => editable
-    ? <Quantity label={item} text={draft[item]} max={reserved[item]} onChange={text => setDraft({ ...draft, [item]: text })} />
+    ? <NumberField label={item} value={draft[item]} max={reserved[item]} onChange={n => setDraft({ ...draft, [item]: n })} />
     : b.counted[item]
   return (
     <Screen role="donor" footer={correcting ? <>
@@ -65,9 +45,7 @@ export function Count({ batch: b, send, go, correcting = false }: DonorProps & {
       <Button icon="shield" onClick={() => { record(); go('declare-pastries') }}>Review declarations</Button>
       <TextLink onClick={() => { record(); send({ type: 'pause' }) }}>Pause this batch</TextLink>
     </>}>
-      {/* Once counting has started, home is this screen, so Back goes to History. */}
-      <TopBar role="donor" title={correcting ? 'Correct the count' : 'Final count'}
-        back={editable ? home : viewPath('donor', 'history')} />
+      <TopBar role="donor" title={correcting ? 'Correct the count' : 'Final count'} back={first || correcting ? home : '#/roles'} />
       <Hero tone="ink" chip={correcting ? 'Correction' : 'Final count'} title="What’s left tonight?" art={['croissant', 'roll']}>
         {editable ? 'Set what is left, up to what the kitchen reserved' : 'Counted by Nuwan at 9:40 pm'}
       </Hero>
@@ -197,7 +175,7 @@ export function Verified({ batch: b, send, go }: DonorProps) {
             Send final count for review
           </Button>
     }>
-      <TopBar role="donor" title="Final count" back={viewPath('donor', sent ? 'history' : 'declare-rolls')} />
+      <TopBar role="donor" title="Final count" back={sent ? '#/roles' : viewPath('donor', 'declare-rolls')} />
       <Hero chip={sent ? 'Sent for review' : 'Both records saved'}
         title={sent ? `Waiting for Mrs Kamala to check ${total(b.counted)} items` : `${total(b.counted)} items ready for review`}
         art={['croissant', 'roll']}>
@@ -244,7 +222,7 @@ export function Release({ batch: b, send, go }: DonorProps) {
       <TextLink onClick={() => send({ type: 'pause' })}>Pause release</TextLink>
       <CorrectLink batch={b} go={go} />
     </>}>
-      <TopBar role="donor" title="Release" back={viewPath('donor', 'history')} />
+      <TopBar role="donor" title="Release" back="#/roles" />
       <Callout icon="crew">
         <b>Mrs Kamala accepted {sum.approved} at 9:50 pm.</b>{' '}
         {sum.retained ? `Rolls ${b.counted.rolls} → ${approved.rolls}. Arrival window unchanged.` : 'The full count. Arrival window unchanged.'}
@@ -273,7 +251,7 @@ export function Released({ batch: b }: DonorProps) {
     <Screen role="donor" tab="" footer={carried
       ? <Handoff to="recipient">Switch to Mrs Kamala</Handoff>
       : <Handoff to="volunteer">Switch to Sanduni</Handoff>}>
-      <TopBar role="donor" title="Tonight" back={viewPath('donor', 'history')} />
+      <TopBar role="donor" title="Tonight" back="#/roles" />
       <Hero chip={`Revision ${b.revision} released`}
         title={carried ? 'Picked up. Sanduni has both bags.' : 'Released. Sanduni is on her way.'} art={['bag', 'bag']} artSize={52}>
         {carried ? 'She is responsible until the recipient confirms.' : 'Have the 2 sealed bags ready at the service entrance.'}
@@ -296,7 +274,7 @@ export function Released({ batch: b }: DonorProps) {
 export function Paused({ send }: DonorProps) {
   return (
     <Screen role="donor" footer={<Button icon="chevronRight" onClick={() => send({ type: 'resume' })}>Resume release</Button>}>
-      <TopBar role="donor" title="Release paused" back={viewPath('donor', 'history')} />
+      <TopBar role="donor" title="Release paused" back="#/roles" />
       <Hero tone="amber" icon="clock" chip="Waiting" title="Release paused by Nuwan" />
       <Facts tint="peach" rows={[
         ['chat', 'Reason', 'Manual hold by the donor (no reason required)'],
@@ -315,7 +293,7 @@ export function FindingVolunteer({ go }: DonorProps) {
       <Handoff onClick={() => go('expired')}>Let both offers expire</Handoff>
       <Button kind="secondary" onClick={() => go('tonight')}>Keep waiting · back to home</Button>
     </>}>
-      <TopBar role="donor" title="Finding a volunteer" back={viewPath('donor', 'tonight')} />
+      <TopBar role="donor" title="Finding a volunteer" back="#/roles" />
       <Hero tone="amber" icon="crew" chip="Finding a volunteer" title="No one has said yes yet">
         One request is open at a time, so only one pickup can ever be assigned.
       </Hero>
@@ -336,9 +314,9 @@ export function BackupPending({ batch: b }: DonorProps) {
   const failed = b.transportRecovery === 'backupFailed'
   return (
     <Screen role="donor" tab="" footer={b.transportRecovery
-      ? <Button icon="chevronRight" href={viewPath('recipient')}>{failed ? 'See the kitchen’s view' : 'Tell the recipient'}</Button>
+      ? <Handoff to="recipient">{failed ? 'See the kitchen’s view' : 'Tell the recipient'}</Handoff>
       : <Button kind="secondary" href={viewPath('donor', 'tonight')}>Back to home</Button>}>
-      <TopBar role="donor" title={failed ? 'Not donated' : 'Backup pending'} back={viewPath('donor', 'tonight')} />
+      <TopBar role="donor" title={failed ? 'Not donated' : 'Backup pending'} back="#/roles" />
       <Hero tone={failed ? 'ink' : 'amber'} icon="clock" chip={failed ? 'Closed' : 'Waiting'}
         title={failed ? 'Not donated · the food stays with you' : 'No volunteer. The recipient’s backup applies.'} />
       <Facts tint="peach" rows={[
@@ -357,12 +335,15 @@ export function Closed({ batch: b }: DonorProps) {
     : b.phase === 'refused' ? ['Refused', 'Delivery refused · 0 accepted']
       : ['Cancelled 9:50 pm', 'The kitchen closes early. Nothing leaves the hotel.']
   return (
-    <Screen role="donor" tab="" footer={<Button kind="secondary" href={viewPath('donor', 'history')}>View history</Button>}>
-      <TopBar role="donor" title="Tonight" back={home + '/history'} />
+    <Screen role="donor" tab="">
+      <TopBar role="donor" title={b.phase === 'refused' ? 'Delivery refused' : 'Offer closed'} back="#/roles" />
       <Hero tone="ink" icon="home" chip={chip} title={title} />
       <Facts tint="peach" rows={[
         ['shield', 'Custody', b.phase === 'refused' ? 'Bags stay sealed with Sanduni; the night operator contacts you' : 'Food stays with Harbourline Hotel'],
         ['bike', 'Volunteer', b.phase === 'refused' ? 'No extra credit · no penalty' : 'No run is created · no penalty'],
+        ...(b.phase === 'refused' ? [] : [
+          ['pot', 'Other kitchens', 'None fit tonight, so there is no one else to offer it to'] as const,
+        ]),
         ['check', 'Record', 'Kept for every role'],
       ]} />
     </Screen>

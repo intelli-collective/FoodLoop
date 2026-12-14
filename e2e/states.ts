@@ -46,6 +46,8 @@ export const boards: Record<string, readonly [ScenarioStep[], string]> = {
   'Recipient-3b-Done': [received, '/recipient'], 'Recipient-3t-Thanks': [received, '/recipient/thanks'],
   'Recipient-4-SMS': [[], '/recipient/sms'], 'Recipient-5-Guests': [received, '/recipient/guests'],
   'Recipient-5s-Shared': [[...received, ['recipient', { type: 'prepareGuestNotice', channel: 'sms' }]], '/recipient/shared'],
+  'Deliveries during a run': [carrying, '/recipient/deliveries'], 'Decline confirmation': [offered, '/recipient/decline'],
+  'Run complete': [received, '/volunteer'], 'Offer closed': [[...offered, ['recipient', { type: 'decline' }]], '/donor'],
   'Recipient-6-NoDeliveries': [held, '/recipient/deliveries'], 'Recipient-7-Profile': [[], '/recipient/profile'],
   'Volunteer-1-Offer': [reserved, '/volunteer'], 'Volunteer-1b-Updates': [reserved, '/volunteer/updates'],
   'Volunteer-2-Wait': [held, '/volunteer'], 'Volunteer-2r-WaitRelease': [ready, '/volunteer'],
@@ -53,7 +55,7 @@ export const boards: Record<string, readonly [ScenarioStep[], string]> = {
   'Volunteer-2c-Cancelled': [[...ready, ['recipient', { type: 'closeDeliveryWindow' }]], '/volunteer'],
   'Volunteer-3-Go': [released, '/volunteer'], 'Volunteer-4-Scan': [oneScan, '/volunteer'],
   'Volunteer-4b-Scanned': [scanned, '/volunteer'], 'Volunteer-4h-Help': [released, '/volunteer/help'],
-  'Volunteer-4c-Carrying': [carrying, '/volunteer'], 'Volunteer-5-Reward': [received, '/volunteer'],
+  'Volunteer-4c-Carrying': [carrying, '/volunteer'], 'Volunteer-5-Reward': [received, '/volunteer/rewards'],
   'Volunteer-5b-Points': [[], '/volunteer/points'], 'Volunteer-6-Crew': [[], '/volunteer/crew'],
   'Volunteer-7-NoRewards': [[], '/volunteer/rewards'], 'Volunteer-8-Profile': [[], '/volunteer/profile'],
 }

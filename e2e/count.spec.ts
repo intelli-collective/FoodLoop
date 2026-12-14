@@ -8,8 +8,8 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 
 test('the donor enters a count, corrects it, and every role follows the new numbers', async ({ page }) => {
   await page.goto('/')
-  await follow(page, 'Get started')
-  await follow(page, /^Donor/)
+  await follow(page, /guided demo/)
+  await tap(page, 'Play the full journey')
   await expect(page.getByText('Opens when Mrs Kamala reserves and Sanduni holds the run')).toBeVisible()
   await tap(page, 'Send estimate')
   await follow(page, /Switch to Mrs Kamala/)

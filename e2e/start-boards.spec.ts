@@ -11,8 +11,8 @@ for (const width of [320, 360]) {
     }
 
     await checkWidth()
-    await page.getByRole('link', { name: 'Get started' }).press('Enter')
-    await expect(page.getByRole('heading', { name: 'Who are you in this demo?' })).toBeFocused()
+    await page.getByRole('link', { name: 'Try it yourself' }).press('Enter')
+    await expect(page.getByRole('heading', { name: 'Choose a test user' })).toBeFocused()
     await expect(page.getByRole('link', { name: /^Donor\b/ })).toBeVisible()
     await expect(page.getByRole('link', { name: 'No smartphone? Recipient by SMS' })).toBeVisible()
     await checkWidth()

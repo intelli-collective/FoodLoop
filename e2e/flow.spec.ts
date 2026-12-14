@@ -9,8 +9,8 @@ const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('he
 
 test('one donation passes through all three roles, from estimate to a partial receipt', async ({ page }) => {
   await page.goto('/')
-  await follow(page, 'Get started')
-  await follow(page, /^Donor/)
+  await follow(page, /guided demo/)
+  await tap(page, 'Play the full journey')
   await tap(page, 'Send estimate')
   await follow(page, /Switch to Mrs Kamala/)
   await tap(page, 'Reserve up to 55')
@@ -39,7 +39,7 @@ test('one donation passes through all three roles, from estimate to a partial re
   await tap(page, 'Count is different')
   await tap(page, /Record 49 received/)
   await heading(page, '49 received · 1 roll unresolved')
-  await follow(page, 'Done')
+  await follow(page, /Sanduni gets her run credit/)
   await heading(page, '+1 run credit')
   await follow(page, /Donor sees the record/)
   await heading(page, '49 items received')
@@ -90,6 +90,8 @@ for (const { choice, result } of [
     await heading(page, result)
     await page.goto('/#/volunteer')
     await page.reload()
+    await heading(page, 'Run complete. Thank you.')
+    await follow(page, 'Rewards')
     await expect(page.getByText('6 of 8 runs this month')).toBeVisible()
     await page.goto('/#/recipient')
     await heading(page, result)
@@ -110,8 +112,16 @@ test('a declined offer ends dispatch', async ({ page }) => {
   await tap(page, 'Send estimate')
   await follow(page, /Switch to Mrs Kamala/)
   await tap(page, 'Not tonight')
+  await tap(page, 'Keep the offer')
+  await heading(page, 'Fresh bakery food for tonight')
+  await tap(page, 'Not tonight')
+  await tap(page, 'Yes, not tonight')
   await page.goto('/#/volunteer')
-  await heading(page, 'Do not depart.')
+  await heading(page, 'No run tonight')
+  await page.goto('/#/donor')
+  await heading(page, 'The kitchen said not tonight. The offer is closed.')
+  await tap(page, 'Start a new night')
+  await expect(page.getByRole('button', { name: 'Send estimate' })).toBeVisible()
 })
 
 test('a failed backup collection is not donated and earns no credit', async ({ page }) => {
@@ -161,7 +171,9 @@ test('a volunteer who passes leads the donor to the volunteer search', async ({ 
 })
 
 test('Back from a half-finished scan returns to directions and keeps the scan', async ({ page }) => {
-  await open(page, carrying.slice(0, -2), '/volunteer')
+  await open(page, carrying.slice(0, -2), '/volunteer/go')
+  await tap(page, /at the hotel/)
+  await heading(page, '1 of 2 scanned')
   const saved = await stored(page)
   await follow(page, 'Back')
   await expect(page.getByText('Turn right onto Galle Road')).toBeVisible()

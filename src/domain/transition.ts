@@ -2,6 +2,8 @@ import type { Action, Batch } from './batch'
 import { summarizePlanning } from './planning'
 import { canApprove, canPickup, canPrepareGuestNotice, canRelease, canSubmitCount, isValidCount } from './selectors'
 
+const isValidAmount = (n: number, max: number) => Number.isSafeInteger(n) && n >= 0 && n <= max
+
 // Invalid, duplicate, out-of-order or stale commands return the original object.
 export function transition(b: Batch, { actor, revision, command: c }: Action): Batch {
   if (revision !== b.revision) return b
@@ -76,6 +78,14 @@ export function transition(b: Batch, { actor, revision, command: c }: Action): B
     case 'receive': {
       if (actor !== 'recipient' || b.phase !== 'carrying' || !b.approved ||
           !['all', 'missingRoll', 'damagedRolls'].includes(c.outcome)) return b
+      if (c.accepted) {
+        // The kitchen's own count: never more than was sent, and something must differ.
+        const { pastries, rolls } = c.accepted
+        if (c.outcome !== 'missingRoll' || !isValidAmount(pastries, b.approved.pastries) ||
+            !isValidAmount(rolls, b.approved.rolls) || pastries + rolls < 1 ||
+            pastries + rolls === b.approved.pastries + b.approved.rolls) return b
+        return { ...b, phase: 'received', receipt: { outcome: 'missingRoll', accepted: { pastries, rolls } } }
+      }
       const rolls = c.outcome === 'damagedRolls' ? 0 :
         b.approved.rolls - (c.outcome === 'missingRoll' ? 1 : 0)
       return { ...b, phase: 'received', receipt: { outcome: c.outcome,
