@@ -30,7 +30,7 @@ This minimal example illustrates the boundary. Show users the blocking reason in
 
 ### Optional recipient SMS entry
 
-M3 can export a named `SmsEntry` React component that accepts `RoleProps` from the recipient feature entry. The guide and role chooser then link to `#/recipient/sms`. The shell passes the current batch and dispatches actions as the recipient. Opening the route does not start or reset a session. Until R4 exports the component, both entry controls remain disabled and direct links show role selection. Keep the SMS experience simulated and use the regular workflow guards.
+M3 provides the simulated R4 `RecipientSms` board. The recipient feature entry exports it as `SmsEntry`, which the shell mounts for `#/recipient/sms`. The guide and role chooser link to that route. The shell passes the current batch and dispatches actions as the recipient. Opening the route does not start or reset a session. The SMS screen is a preview only; no text is sent and the workflow still uses the regular shared guards.
 
 ## Planning commands
 
