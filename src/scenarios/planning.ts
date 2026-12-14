@@ -1,3 +1,4 @@
+import type { Batch } from '../domain/batch'
 import type { PlanningState } from '../domain/planning'
 
 export const initialPlanning: PlanningState = {
@@ -17,4 +18,13 @@ export const initialPlanning: PlanningState = {
       transportAvailable: true, fairTurn: 2, detourMinutes: 12,
     },
   ],
+}
+
+export const simulatedCount = { pastries: 30, rolls: 24 } as const
+
+export const plannedBatch: Batch = {
+  id: '214', revision: 1, phase: 'estimate', paused: false,
+  verified: false, assigned: false, windowFits: false,
+  counted: { pastries: 0, rolls: 0 }, approved: null, scans: [], receipt: null,
+  planning: initialPlanning,
 }

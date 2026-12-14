@@ -1,9 +1,16 @@
 import type { Batch, Quantity } from './batch'
 
 export const total = (q: Quantity | null) => q ? q.pastries + q.rolls : 0
+
+export function canSubmitCount(b: Batch): boolean {
+  return b.phase === 'count' && !b.paused &&
+    b.declarations?.pastries === 'verified' && b.declarations.rolls === 'verified'
+}
+
 export function canRelease(b: Batch): boolean {
   return b.phase === 'ready' && !b.paused && b.approved !== null &&
     b.verified && b.assigned && b.windowFits &&
+    (!b.planning || (b.assignmentId !== undefined && b.loadRevision === b.revision)) &&
     b.approved.pastries === b.counted.pastries &&
     b.approved.rolls > 0 && b.approved.rolls <= b.counted.rolls
 }

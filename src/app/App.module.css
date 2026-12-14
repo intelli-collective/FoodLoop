@@ -12,3 +12,21 @@
 .summary small { color: var(--mint); }
 .summary h2 { margin: 6px 0; letter-spacing: -.035em; }
 .switch { color: var(--forest); text-align: center; padding: 12px; }
+.shell header { flex-wrap: wrap; gap: 8px; }
+.headerActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.shell header a { color: var(--forest); display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+.hero { display: grid; gap: 12px; padding: 24px 20px; border-radius: 22px; background: var(--forest); color: white; }
+.shell .hero h1 { font-size: clamp(2rem, 7vw, 3rem); max-width: 12ch; }
+.hero p:first-child { color: var(--mint); font-size: .875rem; }
+.roleCards, .matches { margin: 0; padding: 0; display: grid; gap: 12px; list-style: none; }
+.roleCards button { display: grid; width: 100%; padding: 16px 20px; text-align: left; }
+.roleCards button span { font-weight: 400; color: var(--muted); }
+.forecast { color: var(--forest); font-size: 2.5rem; font-weight: 700; line-height: 1.1; }
+.forecast span { font-size: 1.125rem; }
+.shell details summary { cursor: pointer; color: var(--forest); width: fit-content; min-height: 44px; padding-block: 10px; font-weight: 650; }
+.matches li { display: grid; gap: 8px; background: var(--ground); border-radius: 16px; padding: 12px; }
+.matches h3 { margin: 0; font-size: 1rem; }
+.notice { background: var(--amber); border-radius: 12px; padding: 12px; }
+.declarations { min-width: 0; margin: 0; border: 1px solid var(--muted); border-radius: 16px; padding: 12px; display: grid; gap: 12px; }
+.declarations label { display: grid; gap: 4px; }
+.declarations select { width: 100%; min-height: 44px; padding: 8px; font: inherit; color: var(--ink); background: white; border: 1px solid var(--muted); border-radius: 8px; }
